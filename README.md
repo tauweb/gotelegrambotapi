@@ -26,6 +26,8 @@ and supports a custom Bot API base URL. It never follows redirects or
 automatically retries a call. Use `errors.As` with `*telegrambotapi.APIError`
 to inspect Telegram's response parameters. `IsRateLimited` recognizes HTTP
 or Bot API 429, and `RetryAfter` returns the wait Telegram supplied, if any.
+`IsMessageNotModified` identifies an unchanged edit; the caller decides
+whether to treat it as success.
 Network failures use `*TransportError` without exposing the request URL.
 Use `errors.Is` to recognize cancellation and timeouts. An invalid response
 uses `*ProtocolError` and does not include the response body.

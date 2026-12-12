@@ -6,8 +6,22 @@ import (
 	"fmt"
 	"math"
 	"net"
+	"strings"
 	"time"
 )
+
+// IsMessageNotModified reports Telegram's rejection of an edit that would
+// leave the message unchanged. The caller decides whether that is success.
+func IsMessageNotModified(err error) bool {
+	var api *APIError
+	if !errors.As(err, &api) || api == nil || api.ErrorCode != 400 {
+		return false
+	}
+	description := strings.ToLower(strings.TrimSpace(api.Description))
+	description = strings.TrimSpace(strings.TrimPrefix(description, "bad request:"))
+	const message = "message is not modified"
+	return description == message || strings.HasPrefix(description, message+":")
+}
 
 // TransportError reports a failed HTTP exchange without exposing the URL
 // or the underlying transport error, either of which may contain the token.
