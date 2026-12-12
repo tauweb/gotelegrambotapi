@@ -30,6 +30,27 @@ type DownloadOptions struct {
 // paths. The returned byte count may be nonzero on failure; callers decide
 // whether to keep or discard a partial destination.
 func (c *Client) DownloadFile(ctx context.Context, fileID string, dst io.Writer, options DownloadOptions) (int64, error) {
+	info, err := c.DownloadFileWithInfo(ctx, fileID, dst, options)
+	return info.BytesWritten, err
+}
+
+// DownloadInfo describes a streamed download without exposing its URL.
+type DownloadInfo struct {
+	BytesWritten int64
+	ContentType  string
+}
+
+// DownloadFileWithInfo streams a file like DownloadFile and also returns the
+// successful HTTP response's Content-Type, which may be empty or generic.
+// On error, BytesWritten may report a partial write.
+func (c *Client) DownloadFileWithInfo(ctx context.Context, fileID string, dst io.Writer, options DownloadOptions) (DownloadInfo, error) {
+	var info DownloadInfo
+	n, err := c.downloadFile(ctx, fileID, dst, options, &info)
+	info.BytesWritten = n
+	return info, err
+}
+
+func (c *Client) downloadFile(ctx context.Context, fileID string, dst io.Writer, options DownloadOptions, info *DownloadInfo) (int64, error) {
 	const method = "downloadFile"
 	if fileID == "" || dst == nil || options.MaxBytes < 0 {
 		return 0, errors.New("telegrambotapi: invalid download options")
@@ -66,6 +87,7 @@ func (c *Client) DownloadFile(ctx context.Context, fileID string, dst io.Writer,
 	if res.StatusCode != http.StatusOK {
 		return 0, &ProtocolError{Method: method, StatusCode: res.StatusCode, Reason: "unexpected file HTTP status"}
 	}
+	info.ContentType = res.Header.Get("Content-Type")
 	if res.ContentLength > limit {
 		return 0, ErrDownloadTooLarge
 	}

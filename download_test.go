@@ -39,6 +39,7 @@ func TestDownloadFileLimitsBytesWrittenToDestination(t *testing.T) {
 					}
 					res := response(http.StatusOK, tc.body)
 					res.ContentLength = tc.contentLength
+					res.Header = http.Header{"Content-Type": []string{"image/jpeg"}}
 					return res, nil
 				default:
 					t.Fatal("unexpected request")
@@ -46,7 +47,11 @@ func TestDownloadFileLimitsBytesWrittenToDestination(t *testing.T) {
 				}
 			})
 			var dst strings.Builder
-			count, err := c.DownloadFile(context.Background(), "file-id", &dst, DownloadOptions{MaxBytes: 5})
+			info, err := c.DownloadFileWithInfo(context.Background(), "file-id", &dst, DownloadOptions{MaxBytes: 5})
+			count := info.BytesWritten
+			if tc.requests == 2 && info.ContentType != "image/jpeg" || tc.requests == 1 && info.ContentType != "" {
+				t.Fatalf("unexpected content type %q", info.ContentType)
+			}
 			if requests != tc.requests || count != int64(len(tc.written)) || dst.String() != tc.written ||
 				tc.tooLarge && !errors.Is(err, ErrDownloadTooLarge) || !tc.tooLarge && err != nil {
 				t.Fatalf("requests=%d wrote=%q count=%d error=%v", requests, dst.String(), count, err)

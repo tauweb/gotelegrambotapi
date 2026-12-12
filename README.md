@@ -40,6 +40,9 @@ follow redirects or open filesystem paths. With a local Bot API server
 that returns absolute paths, call `GetFile` directly and handle the path
 within a trusted storage boundary.
 
+Use `DownloadFileWithInfo` when you also need the response's Content-Type.
+An empty or generic content type can be handled by the application.
+
 Wrap a concrete variant with `models.NewInlineQueryResult` or
 `models.NewReactionType` (there are corresponding constructors for the other
 tagged families). The wrapper sets Telegram's discriminator when
