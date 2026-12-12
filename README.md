@@ -43,6 +43,8 @@ Wrap a concrete variant with `models.NewInlineQueryResult` or
 tagged families). The wrapper sets Telegram's discriminator when
 encoding. After decoding, use `Variant()` for a known variant or
 `RawVariant()` for an unknown one.
+For chat membership, `member.Status()` and `member.User()` expose common
+fields without a type switch. Use `member.Variant()` for role-specific permissions.
 
 `SendMediaGroup` accepts `[]models.MediaGroupItem`, a narrower set than
 `InputMedia`. For example, wrap a photo with
