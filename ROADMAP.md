@@ -1,0 +1,79 @@
+# TGKit roadmap
+
+This plan adapts the TGKit proposal to the existing Go module. It is not a
+rewrite plan. The working module path is `github.com/tauweb/telegrambotapi`;
+decide whether to publish it under that name or rename it to TGKit before
+the first public tag. Do not migrate BotBender until the SDK is ready and the
+integration is explicitly approved.
+
+## What exists
+
+| Area | Status |
+| --- | --- |
+| SDK transport | JSON and streaming multipart, custom HTTP client and endpoint, typed API errors, no implicit retries |
+| Schema | Bot API 10.5, 194 methods and 426 official types, source digests and reviewed overrides |
+| Go generation | Offline regeneration, inventory coverage checks, tagged and shape-based variants, unknown update fields preserved |
+| Update delivery | Sequential polling and synchronous authenticated webhook in the optional `updates` package |
+| Verification | HTTP wire fixtures, race tests, and an opt-in live smoke test for read-only methods |
+| Public release | Not published; live verification, release checks, and license still pending |
+
+Generated coverage means the declared API surface is represented. It does
+not mean every operation has been verified against live Telegram.
+
+## SDK preview
+
+1. **Close transport gaps.** Sanitized transport, protocol, and Telegram
+   errors are implemented, including 429 and timeout classification.
+   Upload reader ownership and cancellation limits are documented.
+   Bounded HTTP downloads via `getFile` are implemented; they do not
+   follow redirects or open local filesystem paths. Verify the download
+   path on a dedicated test bot.
+2. **Verify the wire contract.** Audit required fields, explicit zero values,
+   and fields that actually accept JSON null. Prefer pointers for ordinary
+   optional values; add tri-state values only where the API needs them.
+   The wire fixtures cover multipart attachment paths, a representative
+   widget call, and polymorphic responses. Continue auditing required and
+   nullable fields before the public preview.
+3. **Verify delivery and restart behavior.** The polling helper can persist
+   a time-stamped checkpoint and retire stale offsets. Tests cover gaps,
+   duplicate IDs, cancellation after fetch, handler and checkpoint failures,
+   and long idle periods. A webhook test verifies that concurrent requests
+   are acknowledged independently. Verify live delivery on a dedicated test bot.
+4. **Prepare the release.** Monorepo CI checks formatting, tests with the
+   race detector, vet, and generated-file drift. Runnable polling and
+   webhook examples, the changelog, and compatibility guidance are in place.
+   Confirm the license
+   and repository name with the owner, and run smoke tests on a dedicated
+   test bot before tagging a public `0.x` preview.
+
+## Delivery decisions
+
+- Polling acknowledges processed updates on a later `getUpdates` call with
+  a higher offset. An in-memory queue is not an acknowledgement boundary.
+  If parallel processing is introduced, advance only past the completed
+  prefix of the fetched batch, not across unfinished updates.
+- The default webhook acknowledges only after its handler succeeds. Separate
+  requests may run concurrently even in synchronous mode. An asynchronous
+  mode may acknowledge only after a durable handoff; do not promise
+  exactly-once delivery for either mode.
+- Consumers own retry policy, persisted offsets, deduplication, and business
+  state. The SDK must not silently retry non-idempotent methods.
+
+## Framework after preview
+
+Keep the SDK usable alone in the same Go module. Add an optional `bot` package
+for one dispatch path shared by polling and webhook, deterministic first-match
+routing, filters, middleware, and shutdown. Keep keyboard helpers separate.
+Defer FSM, Redis, worker pools, and observability integrations until the
+dispatch contracts are stable.
+
+## Local release checks
+
+```sh
+go test -race ./...
+go vet ./...
+go run ./cmd/botapi-gen -check
+```
+
+The regular suite must run without a Telegram token. Live smoke testing is an
+explicit follow-up; see the README.

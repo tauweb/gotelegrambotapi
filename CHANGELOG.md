@@ -1,0 +1,16 @@
+# Changelog
+
+## Unreleased
+
+- Independent Go SDK generated from the pinned Telegram Bot API 10.5 schema.
+- JSON and streaming multipart requests, bounded downloads, context-aware
+  cancellation, and typed API, transport, and protocol errors.
+- Typed Telegram variants that preserve unknown JSON and an update model
+  that preserves unrecognized top-level fields.
+- Optional sequential polling, saved cursor support, and authenticated HTTP
+  webhook handling.
+- Optional command and callback routing, middleware, and keyboard helpers.
+- Reproducible generation, wire-level fixtures, runnable examples, and an
+  opt-in live tests for read-only methods and a file round trip.
+
+No public version has been tagged.

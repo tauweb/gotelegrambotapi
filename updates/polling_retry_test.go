@@ -1,0 +1,88 @@
+package updates
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+
+	"github.com/tauweb/telegrambotapi"
+	"github.com/tauweb/telegrambotapi/models"
+)
+
+func TestPollRetriesRateLimitAtSameOffset(t *testing.T) {
+	rateLimit := &telegrambotapi.APIError{
+		ErrorCode: 429, Parameters: telegrambotapi.ResponseParameters{RetryAfter: 1},
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	calls := 0
+	start := time.Now()
+	client := pollFunc(func(_ context.Context, params *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+		calls++
+		if *params.Offset != 9 {
+			t.Fatalf("getUpdates offset = %d, want 9", *params.Offset)
+		}
+		if calls == 1 {
+			return nil, rateLimit
+		}
+		if time.Since(start) < time.Second {
+			t.Fatal("getUpdates retried before retry_after")
+		}
+		return []*models.Update{{UpdateID: 9}}, nil
+	})
+	offset, err := Poll(ctx, client, 9, PollOptions{RetryAfterLimit: time.Second}, func(context.Context, *models.Update) error {
+		cancel()
+		return nil
+	})
+	if calls != 2 || offset != 10 || !errors.Is(err, context.Canceled) {
+		t.Fatalf("calls=%d, offset=%d, err=%v", calls, offset, err)
+	}
+}
+
+func TestPollRateLimitRequiresOptInAndExplicitDelay(t *testing.T) {
+	for _, tt := range []struct {
+		code, retryAfter int
+		limit            time.Duration
+	}{
+		{429, 1, 0},
+		{429, 2, time.Second},
+		{429, 0, time.Second},
+		{500, 1, time.Second},
+	} {
+		apiErr := &telegrambotapi.APIError{
+			ErrorCode: tt.code, Parameters: telegrambotapi.ResponseParameters{RetryAfter: tt.retryAfter},
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		calls := 0
+		client := pollFunc(func(context.Context, *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+			calls++
+			return nil, apiErr
+		})
+		offset, err := Poll(ctx, client, 9, PollOptions{RetryAfterLimit: tt.limit}, func(context.Context, *models.Update) error {
+			t.Fatal("unexpected update")
+			return nil
+		})
+		cancel()
+		if calls != 1 || offset != 9 || !errors.Is(err, apiErr) {
+			t.Fatalf("options=%+v: calls=%d, offset=%d, err=%v", tt, calls, offset, err)
+		}
+	}
+}
+
+func TestPollRetryWaitIsCanceled(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	client := pollFunc(func(context.Context, *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+		return nil, &telegrambotapi.APIError{
+			StatusCode: 429, Parameters: telegrambotapi.ResponseParameters{RetryAfter: 30},
+		}
+	})
+	offset, err := Poll(ctx, client, 9, PollOptions{RetryAfterLimit: time.Minute}, func(context.Context, *models.Update) error {
+		t.Fatal("unexpected update")
+		return nil
+	})
+	if offset != 9 || !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("offset=%d, err=%v", offset, err)
+	}
+}

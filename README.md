@@ -1,0 +1,316 @@
+# Telegram Bot API for Go
+
+An independent Go 1.23+ client for the [Telegram Bot API](https://core.telegram.org/bots/api).
+The target for the first full release is Bot API 10.5. JSON and streaming
+multipart transports are implemented, and Go declarations are generated for the
+pinned schema. Tagged families such as inline results, reactions, members,
+media, and rich blocks have typed variants and preserve unknown variants as
+raw JSON. RichText also accepts strings and nested sequences, while message
+accessibility and inline content use their documented JSON shapes.
+The module path reserves the intended GitHub repository; it is not published yet.
+
+```go
+client, err := telegrambotapi.New(telegrambotapi.Config{Token: token})
+if err != nil {
+    return err
+}
+me, err := client.GetMe(ctx)
+if err != nil {
+    return err
+}
+fmt.Println(me.Username)
+```
+
+The client uses the standard library, accepts a caller-provided HTTP client
+and supports a custom Bot API base URL. It never follows redirects or
+automatically retries a call. Use `errors.As` with `*telegrambotapi.APIError`
+to inspect Telegram's response parameters. `IsRateLimited` recognizes HTTP
+or Bot API 429, and `RetryAfter` returns the wait Telegram supplied, if any.
+Network failures use `*TransportError` without exposing the request URL.
+Use `errors.Is` to recognize cancellation and timeouts. An invalid response
+uses `*ProtocolError` and does not include the response body.
+
+`DownloadFile(ctx, fileID, writer, DownloadOptions{MaxBytes: limit})` streams
+the result of `getFile` from the configured API host. The default SDK limit
+is 20 MiB. On failure the writer may contain a partial file; use a temporary
+destination if only complete files should be visible. The client does not
+follow redirects or open filesystem paths. With a local Bot API server
+that returns absolute paths, call `GetFile` directly and handle the path
+within a trusted storage boundary.
+
+Wrap a concrete variant with `models.NewInlineQueryResult` or
+`models.NewReactionType` (there are corresponding constructors for the other
+tagged families). The wrapper sets Telegram's discriminator when
+encoding. After decoding, use `Variant()` for a known variant or
+`RawVariant()` for an unknown one.
+
+`SendMediaGroup` accepts `[]models.MediaGroupItem`, a narrower set than
+`InputMedia`. For example, wrap a photo with
+`models.NewMediaGroupItem(&models.InputMediaPhoto{Media: "attach://photo"})`
+and pass the matching attachment named `photo`.
+Set `Upload.ContentType` when you know the file's MIME type; otherwise the
+part uses `application/octet-stream`.
+
+Use `models.PlainRichText` and `models.SequenceRichText` to compose rich
+text with typed formatting objects. Use `models.NewInputMessageContent`
+for inline message content. If an incoming object matches unrelated content
+shapes, the decoder preserves its raw JSON rather than picking a variant.
+
+Use `models.NewReplyMarkup` with an inline keyboard, reply keyboard,
+keyboard removal, or force reply. Rich message attachments use
+`models.NewRichMessageMediaItem`, which accepts only the alternatives
+documented for rich messages. The generator rejects unreviewed unions
+instead of silently substituting a raw JSON type.
+
+For common inline buttons, the optional `keyboard` package composes rows
+without requiring a router. It returns the same generated markup type:
+
+```go
+// Import github.com/tauweb/telegrambotapi/keyboard.
+grid := keyboard.Inline(
+    keyboard.Row(keyboard.Callback("Next", "page:2")),
+    keyboard.Row(keyboard.URL("Docs", "https://example.com")),
+)
+markup := models.NewReplyMarkup(grid)
+// Set SendMessageParams.ReplyMarkup to &markup.
+// For EditMessageReplyMarkup, pass grid directly.
+```
+
+Rows can also take manually constructed buttons for less common actions.
+Callback data is sent unchanged, and the application handles the query.
+Set a button's optional `Style` to `models.Ptr(models.ButtonStyleSuccess)`
+for green. The other styles are `ButtonStyleDanger` (red) and
+`ButtonStylePrimary` (blue). Leave it nil for the default style.
+
+For a custom reply keyboard, use
+`keyboard.Reply(keyboard.ReplyRow(keyboard.Text("Help")))`.
+Set optional fields such as `ResizeKeyboard` on the returned markup, then
+wrap it with `models.NewReplyMarkup` as above. To remove the keyboard, wrap
+`keyboard.RemoveReply()` instead. A text button sends a regular message,
+not a callback query.
+
+## Receiving updates
+
+### Read a message and reply to its chat
+
+This example uses an existing `client` from the setup above and a
+cancellable `ctx`. It echoes incoming text to the same chat:
+
+```go
+// Import context and the SDK packages models and updates.
+handle := func(ctx context.Context, update *models.Update) error {
+    msg := update.Message
+    if msg == nil || msg.Chat == nil || msg.Text == nil {
+        return nil
+    }
+
+    chatID := models.NumericChatID(msg.Chat.ID)
+    _, err := client.SendMessage(ctx, &telegrambotapi.SendMessageParams{
+        ChatID: &chatID,
+        Text:   "You wrote: " + *msg.Text,
+    })
+    return err
+}
+
+_, err = updates.Poll(ctx, client, 0, updates.PollOptions{
+    AllowedUpdates: updates.Allow(updates.Message),
+}, handle)
+```
+
+`msg.Chat.ID` is the ID of the chat, not the sender. `SendMessage`
+returns the sent message and an error; this example ignores the message.
+The same handler can also be passed to `updates.Webhook`.
+When no message options are needed, use
+`client.SendText(ctx, models.NumericChatID(msg.Chat.ID), "Hello!")`.
+It returns the same typed result as `SendMessage`.
+To reply to the source message instead of merely sending to its chat, call
+`client.ReplyText(ctx, msg, "Got it!")`. It keeps the message's topic and
+business connection when present.
+For formatting, set `SendMessageParams.ParseMode` to
+`models.Ptr(models.ParseModeHTML)` (or use `ParseModeMarkdownV2`).
+For a typing indicator, pass `models.ChatActionTyping` as
+`SendChatActionParams.Action`.
+Use `models.PollTypeQuiz` for quizzes, `models.StickerFormatStatic` for
+static sticker uploads, and compare `msg.Chat.Type` with
+`models.ChatTypePrivate` for private chats.
+Use `models.MessageEntityBotCommand` to identify a command entity,
+`models.StickerTypeCustomEmoji` for a custom emoji sticker set, and
+`models.CallbackQueryModeInline` to request inline message IDs from
+`SetMySettings`. Leave optional modes nil to omit them.
+Use `entity.TextFrom(text)` to read a span described by Telegram's
+UTF-16 offsets without splitting an emoji or indexing a Go string by UTF-16.
+To build formatted text without HTML, use an entity builder:
+
+```go
+var builder models.EntityBuilder
+text, entities := builder.Text("Hello, ").Bold("friend").
+    Text("! ").Link("Docs", "https://example.com").Build()
+_, err = client.SendMessage(ctx, &telegrambotapi.SendMessageParams{
+    ChatID: &chatID, Text: text, Entities: &entities,
+})
+```
+Use `updates.Allow(updates.Message, updates.CallbackQuery)` to select
+multiple events. The same helper works with `SetWebhookParams.AllowedUpdates`.
+Use `nil` to omit the filter; `updates.Allow()` sends an empty array.
+
+### Delivery and recovery
+
+The optional `updates` package handles long polling and webhook delivery.
+`updates.Poll` processes one update at a time and returns the next offset
+on cancellation or failure. Telegram acknowledges an update when a later
+`getUpdates` request uses a higher offset. Persist the returned offset and
+make handlers idempotent if your application needs restart recovery.
+Set `updates.PollOptions{RetryAfterLimit: 30 * time.Second}` to retry
+`getUpdates` on a 429 with an explicit positive `retry_after` of at most
+30 seconds. A longer or missing delay returns the error, and cancellation
+interrupts any wait. The client does not retry message sends or handlers.
+
+For restart recovery, prefer `updates.PollFromCursor`. Persist both the
+offset and the last successful handling time using its save callback.
+If saving fails, polling stops before acknowledging that update. After
+48 hours without processing an update, the helper restarts with a zero
+offset instead of reusing an old ID. This is based on Telegram's documented
+24-hour retention and its ability to choose a new ID after a week of
+inactivity. The integer-only `Poll` cannot recover the timestamp from a
+previous run.
+
+`updates.Webhook` is an `http.Handler`. Pass the same secret used in your
+`SetWebhook` call. Invalid or oversized requests are rejected and handler
+errors return HTTP 500. The application still owns listener configuration,
+webhook registration, and any queue or retry policy.
+
+`models.Update.UnknownFields()` exposes a copy of unrecognized top-level
+update fields. Re-encoding the update preserves those fields, so a proxy
+can forward a future update without upgrading first.
+
+For ordered dispatch, the optional `bot` package provides
+`bot.NewRouter(bot.Route{Match: filter, Handle: handler}, ...)`.
+Pass `router.Handle` to polling or webhook setup. The first matching route
+wins; a route without a filter is a fallback and must come last. Handlers
+and filters shared by webhook requests must be safe to run concurrently.
+Use `bot.Command("start", username)` for a leading Telegram command and
+`bot.CallbackData("page:2")` for an exact inline button callback.
+For dynamic payloads such as `order:confirm:42`, match with
+`bot.CallbackPrefix("order:confirm")` and read the payload with
+`bot.CallbackArgs(update.CallbackQuery, "order:confirm")`. Check the
+argument count and validate values in the handler.
+Inside a command handler, `bot.ParseCommand(msg)` returns the command name,
+optional username, and argument text without splitting the arguments into words.
+Compose filters with `bot.All`, `bot.Any`, and `bot.Not`. For example,
+`bot.All(bot.InChat(models.ChatTypePrivate), bot.Command("start", username))`
+matches the command only in private chats. `InChat` requires a message
+or a callback that includes a message with chat information.
+Use `bot.Chain(router.Handle, logging, authorization)` to wrap dispatch
+once before starting delivery. The first middleware is the outermost.
+Use the same helper on an individual route handler for route-specific logic.
+
+### Runnable examples
+
+From the module directory, set `BOT_TOKEN` to a dedicated test bot's token:
+
+The [external welcome bot](examples/external-bot/) is a separate Go module
+that imports only public SDK packages. It can be compiled without a token.
+
+- `go run ./examples/send-reply` shows polling and `ReplyText`, without
+  routing or keyboards. Run it with no webhook registered.
+
+The two examples below share a router and timeout middleware. Send the bot a
+text message, then press **Acknowledge** under its reply to try callback routing.
+Press **Details** and **Back** to edit the same message instead of sending
+another one. The example uses `client.AnswerCallback(ctx, query, text, alert)`:
+empty text with `false` clears the spinner, nonempty text with `false` shows
+a notification, and `true` shows a dialog.
+After answering, call `client.EditCallbackText(ctx, query, text, markup)`
+to edit the target message. It chooses the chat/message IDs or inline message
+ID and returns `ErrCallbackMessageUnavailable` if there is no usable target.
+The shared demo handler accepts a three-method interface. Applications can
+define their own small interfaces where they consume the SDK, so handler tests
+need not depend on HTTP.
+
+- `go run ./examples/echo-polling` receives messages and echoes text. It
+  leaves offset persistence out of the example and does not delete a webhook.
+- `BOT_CURSOR_FILE=/path/to/bot-cursor.json go run ./examples/polling-cursor`
+  uses the same handler with `PollFromCursor`. Choose a separate checkpoint
+  for each test bot in an existing writable directory. The file is replaced
+  atomically after successful handling. A crash between a handler's side
+  effect and the checkpoint save can still replay that update.
+- `go run ./examples/webhook` listens on `127.0.0.1:8080` by default
+  (`LISTEN_ADDR` overrides it). Set `WEBHOOK_SECRET` and register the
+  public HTTPS URL ending in `/telegram` with that secret separately.
+  Include `message` and `callback_query` in the webhook's allowed updates.
+
+Run only one delivery mode per token. These are echo examples, so they
+send replies; use the read-only smoke test below for a non-mutating check.
+
+## Live smoke test
+
+Set `TELEGRAMBOTAPI_TEST_TOKEN` in your environment to a dedicated test bot
+token and run:
+
+```sh
+go test -tags telegram_live -run '^TestTelegramSmoke$' -count=1
+```
+
+The test calls only `getMe` and `getWebhookInfo`. It does not consume updates,
+send messages, or register a webhook. Optionally set
+`TELEGRAMBOTAPI_TEST_BASE_URL` to test a self-hosted Bot API server. Without
+a token, the smoke test is skipped.
+
+## Roadmap
+
+See [RELEASE.md](RELEASE.md) for the preview checklist, file round-trip test,
+and isolated polling and webhook verification.
+
+See [ROADMAP.md](ROADMAP.md) for the current SDK status, release gates, and
+the boundary between the SDK and the optional framework. See
+[COMPATIBILITY.md](COMPATIBILITY.md) and [CHANGELOG.md](CHANGELOG.md) before
+upgrading.
+
+Run the standalone suite with `go test ./...` from this directory.
+
+Generated methods, parameter structs, and models link to their matching
+Telegram references. Use `go doc ./models` for the SDK conventions or
+`go doc ./models.InlineQueryResult` for a specific model.
+See [API_METHODS.md](API_METHODS.md) for all Telegram methods and the
+mapping from the JSON `result` field to the SDK's Go return type.
+
+## Updating the API inventory
+
+`inventory-10.5.json` pins the public surface of the release by name and path.
+It records SHA-256 digests of the official methods index, types index,
+Rich Messages index, and changelog. It does not contain Telegram's documentation prose.
+
+With the official Markdown indexes downloaded locally, run:
+
+```sh
+go run ./cmd/botapi-inventory -version 10.5 \
+  -methods /path/to/api.md -types /path/to/types.md -rich /path/to/rich-messages.md \
+  -changelog /path/to/api-changelog.md -check inventory-10.5.json
+```
+
+Use `-out` instead of `-check` when pinning a new release. Regeneration is
+explicit; building the module does not download the documentation.
+SDK-specific mappings from wire strings to named types live in
+`internal/generate/field_overrides.go`. Generation rejects rules that
+no longer match a scalar string field in the pinned schema.
+
+## Extracting a schema
+
+`botapi-schema` reads individual Markdown pages from an offline directory
+that mirrors paths such as `bots/api/methods/getme.md`. It validates type
+references against the pinned inventory and emits method parameters and
+return types, object fields, and union variants. Ambiguous return prose
+requires an explicit entry in `schema-overrides-10.5.json`.
+
+```sh
+go run ./cmd/botapi-schema -pages /path/to/snapshot \
+  -overrides schema-overrides-10.5.json \
+  -only getMe,answerInlineQuery,editMessageText,ResponseParameters,InlineQueryResult
+```
+
+`-only` marks a preview incomplete. Without it, the audit reports all
+failed declarations and writes nothing unless the entire inventory parses.
+Use `-out schema-10.5.json` to refresh the pinned full schema after review;
+each declaration records the SHA-256 digest of its source page. Run
+`go run ./cmd/botapi-gen` to regenerate the client and models, or pass
+`-check` to detect stale generated files without editing them.

@@ -1,0 +1,2505 @@
+{
+  "version": "10.5",
+  "sources": [
+    {
+      "url": "https://core.telegram.org/bots/api.md",
+      "sha256": "7e05087eb8ad4d613daaf9c2203b2e0a5e1ea1cb25b707bad595188120c06089"
+    },
+    {
+      "url": "https://core.telegram.org/bots/api/types.md",
+      "sha256": "7b9bfab2ce7c4d5635e4c41495fd9d4a760a2dd8726cc9a0eba64bdb7263983f"
+    },
+    {
+      "url": "https://core.telegram.org/bots/api/rich-messages.md",
+      "sha256": "d7615a3f9e5e4d195b813191192f0a245cf5d480d3b59c684e407ae83ac0ed80"
+    },
+    {
+      "url": "https://core.telegram.org/bots/api-changelog.md",
+      "sha256": "ffe61253682930fa9bbbd2fb5e99df076b8933f9a6e2f7720052db3a1a5c0bec"
+    }
+  ],
+  "methods": [
+    {
+      "name": "addStickerToSet",
+      "path": "/bots/api/methods/addstickertoset.md"
+    },
+    {
+      "name": "answerCallbackQuery",
+      "path": "/bots/api/methods/answercallbackquery.md"
+    },
+    {
+      "name": "answerChatJoinRequestQuery",
+      "path": "/bots/api/methods/answerchatjoinrequestquery.md"
+    },
+    {
+      "name": "answerGuestQuery",
+      "path": "/bots/api/methods/answerguestquery.md"
+    },
+    {
+      "name": "answerInlineQuery",
+      "path": "/bots/api/methods/answerinlinequery.md"
+    },
+    {
+      "name": "answerPreCheckoutQuery",
+      "path": "/bots/api/methods/answerprecheckoutquery.md"
+    },
+    {
+      "name": "answerShippingQuery",
+      "path": "/bots/api/methods/answershippingquery.md"
+    },
+    {
+      "name": "answerWebAppQuery",
+      "path": "/bots/api/methods/answerwebappquery.md"
+    },
+    {
+      "name": "answerWidgetQuery",
+      "path": "/bots/api/methods/answerwidgetquery.md"
+    },
+    {
+      "name": "approveChatJoinRequest",
+      "path": "/bots/api/methods/approvechatjoinrequest.md"
+    },
+    {
+      "name": "approveSuggestedPost",
+      "path": "/bots/api/methods/approvesuggestedpost.md"
+    },
+    {
+      "name": "banChatMember",
+      "path": "/bots/api/methods/banchatmember.md"
+    },
+    {
+      "name": "banChatSenderChat",
+      "path": "/bots/api/methods/banchatsenderchat.md"
+    },
+    {
+      "name": "close",
+      "path": "/bots/api/methods/close.md"
+    },
+    {
+      "name": "closeForumTopic",
+      "path": "/bots/api/methods/closeforumtopic.md"
+    },
+    {
+      "name": "closeGeneralForumTopic",
+      "path": "/bots/api/methods/closegeneralforumtopic.md"
+    },
+    {
+      "name": "convertGiftToStars",
+      "path": "/bots/api/methods/convertgifttostars.md"
+    },
+    {
+      "name": "copyMessage",
+      "path": "/bots/api/methods/copymessage.md"
+    },
+    {
+      "name": "copyMessages",
+      "path": "/bots/api/methods/copymessages.md"
+    },
+    {
+      "name": "createChatInviteLink",
+      "path": "/bots/api/methods/createchatinvitelink.md"
+    },
+    {
+      "name": "createChatSubscriptionInviteLink",
+      "path": "/bots/api/methods/createchatsubscriptioninvitelink.md"
+    },
+    {
+      "name": "createForumTopic",
+      "path": "/bots/api/methods/createforumtopic.md"
+    },
+    {
+      "name": "createInvoiceLink",
+      "path": "/bots/api/methods/createinvoicelink.md"
+    },
+    {
+      "name": "createNewStickerSet",
+      "path": "/bots/api/methods/createnewstickerset.md"
+    },
+    {
+      "name": "declineChatJoinRequest",
+      "path": "/bots/api/methods/declinechatjoinrequest.md"
+    },
+    {
+      "name": "declineSuggestedPost",
+      "path": "/bots/api/methods/declinesuggestedpost.md"
+    },
+    {
+      "name": "deleteAllMessageReactions",
+      "path": "/bots/api/methods/deleteallmessagereactions.md"
+    },
+    {
+      "name": "deleteBusinessAccountGift",
+      "path": "/bots/api/methods/deletebusinessaccountgift.md"
+    },
+    {
+      "name": "deleteBusinessMessages",
+      "path": "/bots/api/methods/deletebusinessmessages.md"
+    },
+    {
+      "name": "deleteChatPhoto",
+      "path": "/bots/api/methods/deletechatphoto.md"
+    },
+    {
+      "name": "deleteChatStickerSet",
+      "path": "/bots/api/methods/deletechatstickerset.md"
+    },
+    {
+      "name": "deleteEphemeralMessage",
+      "path": "/bots/api/methods/deleteephemeralmessage.md"
+    },
+    {
+      "name": "deleteForumTopic",
+      "path": "/bots/api/methods/deleteforumtopic.md"
+    },
+    {
+      "name": "deleteMessage",
+      "path": "/bots/api/methods/deletemessage.md"
+    },
+    {
+      "name": "deleteMessageReaction",
+      "path": "/bots/api/methods/deletemessagereaction.md"
+    },
+    {
+      "name": "deleteMessages",
+      "path": "/bots/api/methods/deletemessages.md"
+    },
+    {
+      "name": "deleteMyCommands",
+      "path": "/bots/api/methods/deletemycommands.md"
+    },
+    {
+      "name": "deleteStickerFromSet",
+      "path": "/bots/api/methods/deletestickerfromset.md"
+    },
+    {
+      "name": "deleteStickerSet",
+      "path": "/bots/api/methods/deletestickerset.md"
+    },
+    {
+      "name": "deleteStory",
+      "path": "/bots/api/methods/deletestory.md"
+    },
+    {
+      "name": "deleteWebhook",
+      "path": "/bots/api/methods/deletewebhook.md"
+    },
+    {
+      "name": "editChatInviteLink",
+      "path": "/bots/api/methods/editchatinvitelink.md"
+    },
+    {
+      "name": "editChatSubscriptionInviteLink",
+      "path": "/bots/api/methods/editchatsubscriptioninvitelink.md"
+    },
+    {
+      "name": "editEphemeralMessageCaption",
+      "path": "/bots/api/methods/editephemeralmessagecaption.md"
+    },
+    {
+      "name": "editEphemeralMessageMedia",
+      "path": "/bots/api/methods/editephemeralmessagemedia.md"
+    },
+    {
+      "name": "editEphemeralMessageReplyMarkup",
+      "path": "/bots/api/methods/editephemeralmessagereplymarkup.md"
+    },
+    {
+      "name": "editEphemeralMessageText",
+      "path": "/bots/api/methods/editephemeralmessagetext.md"
+    },
+    {
+      "name": "editForumTopic",
+      "path": "/bots/api/methods/editforumtopic.md"
+    },
+    {
+      "name": "editGeneralForumTopic",
+      "path": "/bots/api/methods/editgeneralforumtopic.md"
+    },
+    {
+      "name": "editMessageCaption",
+      "path": "/bots/api/methods/editmessagecaption.md"
+    },
+    {
+      "name": "editMessageChecklist",
+      "path": "/bots/api/methods/editmessagechecklist.md"
+    },
+    {
+      "name": "editMessageLiveLocation",
+      "path": "/bots/api/methods/editmessagelivelocation.md"
+    },
+    {
+      "name": "editMessageMedia",
+      "path": "/bots/api/methods/editmessagemedia.md"
+    },
+    {
+      "name": "editMessageReplyMarkup",
+      "path": "/bots/api/methods/editmessagereplymarkup.md"
+    },
+    {
+      "name": "editMessageText",
+      "path": "/bots/api/methods/editmessagetext.md"
+    },
+    {
+      "name": "editMessageWidgetData",
+      "path": "/bots/api/methods/editmessagewidgetdata.md"
+    },
+    {
+      "name": "editSharedWidgetData",
+      "path": "/bots/api/methods/editsharedwidgetdata.md"
+    },
+    {
+      "name": "editStory",
+      "path": "/bots/api/methods/editstory.md"
+    },
+    {
+      "name": "editUserStarSubscription",
+      "path": "/bots/api/methods/edituserstarsubscription.md"
+    },
+    {
+      "name": "exportChatInviteLink",
+      "path": "/bots/api/methods/exportchatinvitelink.md"
+    },
+    {
+      "name": "forwardMessage",
+      "path": "/bots/api/methods/forwardmessage.md"
+    },
+    {
+      "name": "forwardMessages",
+      "path": "/bots/api/methods/forwardmessages.md"
+    },
+    {
+      "name": "getAvailableGifts",
+      "path": "/bots/api/methods/getavailablegifts.md"
+    },
+    {
+      "name": "getBusinessAccountGifts",
+      "path": "/bots/api/methods/getbusinessaccountgifts.md"
+    },
+    {
+      "name": "getBusinessAccountStarBalance",
+      "path": "/bots/api/methods/getbusinessaccountstarbalance.md"
+    },
+    {
+      "name": "getBusinessConnection",
+      "path": "/bots/api/methods/getbusinessconnection.md"
+    },
+    {
+      "name": "getChat",
+      "path": "/bots/api/methods/getchat.md"
+    },
+    {
+      "name": "getChatAdministrators",
+      "path": "/bots/api/methods/getchatadministrators.md"
+    },
+    {
+      "name": "getChatGifts",
+      "path": "/bots/api/methods/getchatgifts.md"
+    },
+    {
+      "name": "getChatMember",
+      "path": "/bots/api/methods/getchatmember.md"
+    },
+    {
+      "name": "getChatMemberCount",
+      "path": "/bots/api/methods/getchatmembercount.md"
+    },
+    {
+      "name": "getChatMenuButton",
+      "path": "/bots/api/methods/getchatmenubutton.md"
+    },
+    {
+      "name": "getChatShareThemeBackdrops",
+      "path": "/bots/api/methods/getchatsharethemebackdrops.md"
+    },
+    {
+      "name": "getCustomEmojiStickers",
+      "path": "/bots/api/methods/getcustomemojistickers.md"
+    },
+    {
+      "name": "getFile",
+      "path": "/bots/api/methods/getfile.md"
+    },
+    {
+      "name": "getForumTopicIconStickers",
+      "path": "/bots/api/methods/getforumtopiciconstickers.md"
+    },
+    {
+      "name": "getGameHighScores",
+      "path": "/bots/api/methods/getgamehighscores.md"
+    },
+    {
+      "name": "getManagedBotAccessSettings",
+      "path": "/bots/api/methods/getmanagedbotaccesssettings.md"
+    },
+    {
+      "name": "getManagedBotToken",
+      "path": "/bots/api/methods/getmanagedbottoken.md"
+    },
+    {
+      "name": "getMe",
+      "path": "/bots/api/methods/getme.md"
+    },
+    {
+      "name": "getMyCommands",
+      "path": "/bots/api/methods/getmycommands.md"
+    },
+    {
+      "name": "getMyDefaultAdministratorRights",
+      "path": "/bots/api/methods/getmydefaultadministratorrights.md"
+    },
+    {
+      "name": "getMyDescription",
+      "path": "/bots/api/methods/getmydescription.md"
+    },
+    {
+      "name": "getMyName",
+      "path": "/bots/api/methods/getmyname.md"
+    },
+    {
+      "name": "getMyShortDescription",
+      "path": "/bots/api/methods/getmyshortdescription.md"
+    },
+    {
+      "name": "getMyStarBalance",
+      "path": "/bots/api/methods/getmystarbalance.md"
+    },
+    {
+      "name": "getStarTransactions",
+      "path": "/bots/api/methods/getstartransactions.md"
+    },
+    {
+      "name": "getStickerSet",
+      "path": "/bots/api/methods/getstickerset.md"
+    },
+    {
+      "name": "getUniqueGift",
+      "path": "/bots/api/methods/getuniquegift.md"
+    },
+    {
+      "name": "getUpdates",
+      "path": "/bots/api/methods/getupdates.md"
+    },
+    {
+      "name": "getUserChatBoosts",
+      "path": "/bots/api/methods/getuserchatboosts.md"
+    },
+    {
+      "name": "getUserGifts",
+      "path": "/bots/api/methods/getusergifts.md"
+    },
+    {
+      "name": "getUserPersonalChatMessages",
+      "path": "/bots/api/methods/getuserpersonalchatmessages.md"
+    },
+    {
+      "name": "getUserProfileAudios",
+      "path": "/bots/api/methods/getuserprofileaudios.md"
+    },
+    {
+      "name": "getUserProfilePhotos",
+      "path": "/bots/api/methods/getuserprofilephotos.md"
+    },
+    {
+      "name": "getWebhookInfo",
+      "path": "/bots/api/methods/getwebhookinfo.md"
+    },
+    {
+      "name": "giftPremiumSubscription",
+      "path": "/bots/api/methods/giftpremiumsubscription.md"
+    },
+    {
+      "name": "hideGeneralForumTopic",
+      "path": "/bots/api/methods/hidegeneralforumtopic.md"
+    },
+    {
+      "name": "leaveChat",
+      "path": "/bots/api/methods/leavechat.md"
+    },
+    {
+      "name": "logOut",
+      "path": "/bots/api/methods/logout.md"
+    },
+    {
+      "name": "pinChatMessage",
+      "path": "/bots/api/methods/pinchatmessage.md"
+    },
+    {
+      "name": "postStory",
+      "path": "/bots/api/methods/poststory.md"
+    },
+    {
+      "name": "promoteChatMember",
+      "path": "/bots/api/methods/promotechatmember.md"
+    },
+    {
+      "name": "readBusinessMessage",
+      "path": "/bots/api/methods/readbusinessmessage.md"
+    },
+    {
+      "name": "refundStarPayment",
+      "path": "/bots/api/methods/refundstarpayment.md"
+    },
+    {
+      "name": "removeBusinessAccountProfilePhoto",
+      "path": "/bots/api/methods/removebusinessaccountprofilephoto.md"
+    },
+    {
+      "name": "removeChatVerification",
+      "path": "/bots/api/methods/removechatverification.md"
+    },
+    {
+      "name": "removeMyProfilePhoto",
+      "path": "/bots/api/methods/removemyprofilephoto.md"
+    },
+    {
+      "name": "removeUserVerification",
+      "path": "/bots/api/methods/removeuserverification.md"
+    },
+    {
+      "name": "reopenForumTopic",
+      "path": "/bots/api/methods/reopenforumtopic.md"
+    },
+    {
+      "name": "reopenGeneralForumTopic",
+      "path": "/bots/api/methods/reopengeneralforumtopic.md"
+    },
+    {
+      "name": "replaceManagedBotToken",
+      "path": "/bots/api/methods/replacemanagedbottoken.md"
+    },
+    {
+      "name": "replaceStickerInSet",
+      "path": "/bots/api/methods/replacestickerinset.md"
+    },
+    {
+      "name": "repostStory",
+      "path": "/bots/api/methods/repoststory.md"
+    },
+    {
+      "name": "restrictChatMember",
+      "path": "/bots/api/methods/restrictchatmember.md"
+    },
+    {
+      "name": "revokeChatInviteLink",
+      "path": "/bots/api/methods/revokechatinvitelink.md"
+    },
+    {
+      "name": "savePreparedInlineMessage",
+      "path": "/bots/api/methods/savepreparedinlinemessage.md"
+    },
+    {
+      "name": "savePreparedKeyboardButton",
+      "path": "/bots/api/methods/savepreparedkeyboardbutton.md"
+    },
+    {
+      "name": "sendAnimation",
+      "path": "/bots/api/methods/sendanimation.md"
+    },
+    {
+      "name": "sendAudio",
+      "path": "/bots/api/methods/sendaudio.md"
+    },
+    {
+      "name": "sendChatAction",
+      "path": "/bots/api/methods/sendchataction.md"
+    },
+    {
+      "name": "sendChatJoinRequestWebApp",
+      "path": "/bots/api/methods/sendchatjoinrequestwebapp.md"
+    },
+    {
+      "name": "sendChecklist",
+      "path": "/bots/api/methods/sendchecklist.md"
+    },
+    {
+      "name": "sendContact",
+      "path": "/bots/api/methods/sendcontact.md"
+    },
+    {
+      "name": "sendDice",
+      "path": "/bots/api/methods/senddice.md"
+    },
+    {
+      "name": "sendDocument",
+      "path": "/bots/api/methods/senddocument.md"
+    },
+    {
+      "name": "sendGame",
+      "path": "/bots/api/methods/sendgame.md"
+    },
+    {
+      "name": "sendGift",
+      "path": "/bots/api/methods/sendgift.md"
+    },
+    {
+      "name": "sendInvoice",
+      "path": "/bots/api/methods/sendinvoice.md"
+    },
+    {
+      "name": "sendLivePhoto",
+      "path": "/bots/api/methods/sendlivephoto.md"
+    },
+    {
+      "name": "sendLocation",
+      "path": "/bots/api/methods/sendlocation.md"
+    },
+    {
+      "name": "sendMediaGroup",
+      "path": "/bots/api/methods/sendmediagroup.md"
+    },
+    {
+      "name": "sendMessage",
+      "path": "/bots/api/methods/sendmessage.md"
+    },
+    {
+      "name": "sendMessageDraft",
+      "path": "/bots/api/methods/sendmessagedraft.md"
+    },
+    {
+      "name": "sendPaidMedia",
+      "path": "/bots/api/methods/sendpaidmedia.md"
+    },
+    {
+      "name": "sendPhoto",
+      "path": "/bots/api/methods/sendphoto.md"
+    },
+    {
+      "name": "sendPoll",
+      "path": "/bots/api/methods/sendpoll.md"
+    },
+    {
+      "name": "sendRichMessage",
+      "path": "/bots/api/methods/sendrichmessage.md"
+    },
+    {
+      "name": "sendRichMessageDraft",
+      "path": "/bots/api/methods/sendrichmessagedraft.md"
+    },
+    {
+      "name": "sendSharedWidget",
+      "path": "/bots/api/methods/sendsharedwidget.md"
+    },
+    {
+      "name": "sendSticker",
+      "path": "/bots/api/methods/sendsticker.md"
+    },
+    {
+      "name": "sendVenue",
+      "path": "/bots/api/methods/sendvenue.md"
+    },
+    {
+      "name": "sendVideo",
+      "path": "/bots/api/methods/sendvideo.md"
+    },
+    {
+      "name": "sendVideoNote",
+      "path": "/bots/api/methods/sendvideonote.md"
+    },
+    {
+      "name": "sendVoice",
+      "path": "/bots/api/methods/sendvoice.md"
+    },
+    {
+      "name": "sendWidget",
+      "path": "/bots/api/methods/sendwidget.md"
+    },
+    {
+      "name": "setBusinessAccountBio",
+      "path": "/bots/api/methods/setbusinessaccountbio.md"
+    },
+    {
+      "name": "setBusinessAccountGiftSettings",
+      "path": "/bots/api/methods/setbusinessaccountgiftsettings.md"
+    },
+    {
+      "name": "setBusinessAccountName",
+      "path": "/bots/api/methods/setbusinessaccountname.md"
+    },
+    {
+      "name": "setBusinessAccountProfilePhoto",
+      "path": "/bots/api/methods/setbusinessaccountprofilephoto.md"
+    },
+    {
+      "name": "setBusinessAccountUsername",
+      "path": "/bots/api/methods/setbusinessaccountusername.md"
+    },
+    {
+      "name": "setChatAdministratorCustomTitle",
+      "path": "/bots/api/methods/setchatadministratorcustomtitle.md"
+    },
+    {
+      "name": "setChatDescription",
+      "path": "/bots/api/methods/setchatdescription.md"
+    },
+    {
+      "name": "setChatMemberTag",
+      "path": "/bots/api/methods/setchatmembertag.md"
+    },
+    {
+      "name": "setChatMenuButton",
+      "path": "/bots/api/methods/setchatmenubutton.md"
+    },
+    {
+      "name": "setChatPermissions",
+      "path": "/bots/api/methods/setchatpermissions.md"
+    },
+    {
+      "name": "setChatPhoto",
+      "path": "/bots/api/methods/setchatphoto.md"
+    },
+    {
+      "name": "setChatStickerSet",
+      "path": "/bots/api/methods/setchatstickerset.md"
+    },
+    {
+      "name": "setChatTitle",
+      "path": "/bots/api/methods/setchattitle.md"
+    },
+    {
+      "name": "setCustomEmojiStickerSetThumbnail",
+      "path": "/bots/api/methods/setcustomemojistickersetthumbnail.md"
+    },
+    {
+      "name": "setGameScore",
+      "path": "/bots/api/methods/setgamescore.md"
+    },
+    {
+      "name": "setManagedBotAccessSettings",
+      "path": "/bots/api/methods/setmanagedbotaccesssettings.md"
+    },
+    {
+      "name": "setMessageReaction",
+      "path": "/bots/api/methods/setmessagereaction.md"
+    },
+    {
+      "name": "setMyCommands",
+      "path": "/bots/api/methods/setmycommands.md"
+    },
+    {
+      "name": "setMyDefaultAdministratorRights",
+      "path": "/bots/api/methods/setmydefaultadministratorrights.md"
+    },
+    {
+      "name": "setMyDescription",
+      "path": "/bots/api/methods/setmydescription.md"
+    },
+    {
+      "name": "setMyName",
+      "path": "/bots/api/methods/setmyname.md"
+    },
+    {
+      "name": "setMyProfilePhoto",
+      "path": "/bots/api/methods/setmyprofilephoto.md"
+    },
+    {
+      "name": "setMySettings",
+      "path": "/bots/api/methods/setmysettings.md"
+    },
+    {
+      "name": "setMyShortDescription",
+      "path": "/bots/api/methods/setmyshortdescription.md"
+    },
+    {
+      "name": "setPassportDataErrors",
+      "path": "/bots/api/methods/setpassportdataerrors.md"
+    },
+    {
+      "name": "setStickerEmojiList",
+      "path": "/bots/api/methods/setstickeremojilist.md"
+    },
+    {
+      "name": "setStickerKeywords",
+      "path": "/bots/api/methods/setstickerkeywords.md"
+    },
+    {
+      "name": "setStickerMaskPosition",
+      "path": "/bots/api/methods/setstickermaskposition.md"
+    },
+    {
+      "name": "setStickerPositionInSet",
+      "path": "/bots/api/methods/setstickerpositioninset.md"
+    },
+    {
+      "name": "setStickerSetThumbnail",
+      "path": "/bots/api/methods/setstickersetthumbnail.md"
+    },
+    {
+      "name": "setStickerSetTitle",
+      "path": "/bots/api/methods/setstickersettitle.md"
+    },
+    {
+      "name": "setUserEmojiStatus",
+      "path": "/bots/api/methods/setuseremojistatus.md"
+    },
+    {
+      "name": "setWebhook",
+      "path": "/bots/api/methods/setwebhook.md"
+    },
+    {
+      "name": "stopMessageLiveLocation",
+      "path": "/bots/api/methods/stopmessagelivelocation.md"
+    },
+    {
+      "name": "stopPoll",
+      "path": "/bots/api/methods/stoppoll.md"
+    },
+    {
+      "name": "transferBusinessAccountStars",
+      "path": "/bots/api/methods/transferbusinessaccountstars.md"
+    },
+    {
+      "name": "transferGift",
+      "path": "/bots/api/methods/transfergift.md"
+    },
+    {
+      "name": "unbanChatMember",
+      "path": "/bots/api/methods/unbanchatmember.md"
+    },
+    {
+      "name": "unbanChatSenderChat",
+      "path": "/bots/api/methods/unbanchatsenderchat.md"
+    },
+    {
+      "name": "unhideGeneralForumTopic",
+      "path": "/bots/api/methods/unhidegeneralforumtopic.md"
+    },
+    {
+      "name": "unpinAllChatMessages",
+      "path": "/bots/api/methods/unpinallchatmessages.md"
+    },
+    {
+      "name": "unpinAllForumTopicMessages",
+      "path": "/bots/api/methods/unpinallforumtopicmessages.md"
+    },
+    {
+      "name": "unpinAllGeneralForumTopicMessages",
+      "path": "/bots/api/methods/unpinallgeneralforumtopicmessages.md"
+    },
+    {
+      "name": "unpinChatMessage",
+      "path": "/bots/api/methods/unpinchatmessage.md"
+    },
+    {
+      "name": "upgradeGift",
+      "path": "/bots/api/methods/upgradegift.md"
+    },
+    {
+      "name": "uploadStickerFile",
+      "path": "/bots/api/methods/uploadstickerfile.md"
+    },
+    {
+      "name": "verifyChat",
+      "path": "/bots/api/methods/verifychat.md"
+    },
+    {
+      "name": "verifyUser",
+      "path": "/bots/api/methods/verifyuser.md"
+    }
+  ],
+  "types": [
+    {
+      "name": "AcceptedGiftTypes",
+      "path": "/bots/api/types/acceptedgifttypes.md"
+    },
+    {
+      "name": "AffiliateInfo",
+      "path": "/bots/api/types/affiliateinfo.md"
+    },
+    {
+      "name": "Animation",
+      "path": "/bots/api/types/animation.md"
+    },
+    {
+      "name": "AreaPosition",
+      "path": "/bots/api/types/areaposition.md"
+    },
+    {
+      "name": "Audio",
+      "path": "/bots/api/types/audio.md"
+    },
+    {
+      "name": "BackgroundFill",
+      "path": "/bots/api/types/backgroundfill.md"
+    },
+    {
+      "name": "BackgroundFillFreeformGradient",
+      "path": "/bots/api/types/backgroundfillfreeformgradient.md"
+    },
+    {
+      "name": "BackgroundFillGradient",
+      "path": "/bots/api/types/backgroundfillgradient.md"
+    },
+    {
+      "name": "BackgroundFillSolid",
+      "path": "/bots/api/types/backgroundfillsolid.md"
+    },
+    {
+      "name": "BackgroundType",
+      "path": "/bots/api/types/backgroundtype.md"
+    },
+    {
+      "name": "BackgroundTypeChatTheme",
+      "path": "/bots/api/types/backgroundtypechattheme.md"
+    },
+    {
+      "name": "BackgroundTypeFill",
+      "path": "/bots/api/types/backgroundtypefill.md"
+    },
+    {
+      "name": "BackgroundTypePattern",
+      "path": "/bots/api/types/backgroundtypepattern.md"
+    },
+    {
+      "name": "BackgroundTypeWallpaper",
+      "path": "/bots/api/types/backgroundtypewallpaper.md"
+    },
+    {
+      "name": "Birthdate",
+      "path": "/bots/api/types/birthdate.md"
+    },
+    {
+      "name": "BotAccessSettings",
+      "path": "/bots/api/types/botaccesssettings.md"
+    },
+    {
+      "name": "BotCommand",
+      "path": "/bots/api/types/botcommand.md"
+    },
+    {
+      "name": "BotCommandScope",
+      "path": "/bots/api/types/botcommandscope.md"
+    },
+    {
+      "name": "BotCommandScopeAllChatAdministrators",
+      "path": "/bots/api/types/botcommandscopeallchatadministrators.md"
+    },
+    {
+      "name": "BotCommandScopeAllGroupChats",
+      "path": "/bots/api/types/botcommandscopeallgroupchats.md"
+    },
+    {
+      "name": "BotCommandScopeAllPrivateChats",
+      "path": "/bots/api/types/botcommandscopeallprivatechats.md"
+    },
+    {
+      "name": "BotCommandScopeChat",
+      "path": "/bots/api/types/botcommandscopechat.md"
+    },
+    {
+      "name": "BotCommandScopeChatAdministrators",
+      "path": "/bots/api/types/botcommandscopechatadministrators.md"
+    },
+    {
+      "name": "BotCommandScopeChatMember",
+      "path": "/bots/api/types/botcommandscopechatmember.md"
+    },
+    {
+      "name": "BotCommandScopeDefault",
+      "path": "/bots/api/types/botcommandscopedefault.md"
+    },
+    {
+      "name": "BotDescription",
+      "path": "/bots/api/types/botdescription.md"
+    },
+    {
+      "name": "BotFullInfo",
+      "path": "/bots/api/types/botfullinfo.md"
+    },
+    {
+      "name": "BotName",
+      "path": "/bots/api/types/botname.md"
+    },
+    {
+      "name": "BotShortDescription",
+      "path": "/bots/api/types/botshortdescription.md"
+    },
+    {
+      "name": "BotSubscriptionUpdated",
+      "path": "/bots/api/types/botsubscriptionupdated.md"
+    },
+    {
+      "name": "BusinessBotRights",
+      "path": "/bots/api/types/businessbotrights.md"
+    },
+    {
+      "name": "BusinessConnection",
+      "path": "/bots/api/types/businessconnection.md"
+    },
+    {
+      "name": "BusinessIntro",
+      "path": "/bots/api/types/businessintro.md"
+    },
+    {
+      "name": "BusinessLocation",
+      "path": "/bots/api/types/businesslocation.md"
+    },
+    {
+      "name": "BusinessMessagesDeleted",
+      "path": "/bots/api/types/businessmessagesdeleted.md"
+    },
+    {
+      "name": "BusinessOpeningHours",
+      "path": "/bots/api/types/businessopeninghours.md"
+    },
+    {
+      "name": "BusinessOpeningHoursInterval",
+      "path": "/bots/api/types/businessopeninghoursinterval.md"
+    },
+    {
+      "name": "CallbackGame",
+      "path": "/bots/api/types/callbackgame.md"
+    },
+    {
+      "name": "CallbackQuery",
+      "path": "/bots/api/types/callbackquery.md"
+    },
+    {
+      "name": "Chat",
+      "path": "/bots/api/types/chat.md"
+    },
+    {
+      "name": "ChatAdministratorRights",
+      "path": "/bots/api/types/chatadministratorrights.md"
+    },
+    {
+      "name": "ChatBackground",
+      "path": "/bots/api/types/chatbackground.md"
+    },
+    {
+      "name": "ChatBoost",
+      "path": "/bots/api/types/chatboost.md"
+    },
+    {
+      "name": "ChatBoostAdded",
+      "path": "/bots/api/types/chatboostadded.md"
+    },
+    {
+      "name": "ChatBoostRemoved",
+      "path": "/bots/api/types/chatboostremoved.md"
+    },
+    {
+      "name": "ChatBoostSource",
+      "path": "/bots/api/types/chatboostsource.md"
+    },
+    {
+      "name": "ChatBoostSourceGiftCode",
+      "path": "/bots/api/types/chatboostsourcegiftcode.md"
+    },
+    {
+      "name": "ChatBoostSourceGiveaway",
+      "path": "/bots/api/types/chatboostsourcegiveaway.md"
+    },
+    {
+      "name": "ChatBoostSourcePremium",
+      "path": "/bots/api/types/chatboostsourcepremium.md"
+    },
+    {
+      "name": "ChatBoostUpdated",
+      "path": "/bots/api/types/chatboostupdated.md"
+    },
+    {
+      "name": "ChatFullInfo",
+      "path": "/bots/api/types/chatfullinfo.md"
+    },
+    {
+      "name": "ChatInviteLink",
+      "path": "/bots/api/types/chatinvitelink.md"
+    },
+    {
+      "name": "ChatJoinRequest",
+      "path": "/bots/api/types/chatjoinrequest.md"
+    },
+    {
+      "name": "ChatLocation",
+      "path": "/bots/api/types/chatlocation.md"
+    },
+    {
+      "name": "ChatMember",
+      "path": "/bots/api/types/chatmember.md"
+    },
+    {
+      "name": "ChatMemberAdministrator",
+      "path": "/bots/api/types/chatmemberadministrator.md"
+    },
+    {
+      "name": "ChatMemberBanned",
+      "path": "/bots/api/types/chatmemberbanned.md"
+    },
+    {
+      "name": "ChatMemberLeft",
+      "path": "/bots/api/types/chatmemberleft.md"
+    },
+    {
+      "name": "ChatMemberMember",
+      "path": "/bots/api/types/chatmembermember.md"
+    },
+    {
+      "name": "ChatMemberOwner",
+      "path": "/bots/api/types/chatmemberowner.md"
+    },
+    {
+      "name": "ChatMemberRestricted",
+      "path": "/bots/api/types/chatmemberrestricted.md"
+    },
+    {
+      "name": "ChatMemberUpdated",
+      "path": "/bots/api/types/chatmemberupdated.md"
+    },
+    {
+      "name": "ChatOwnerChanged",
+      "path": "/bots/api/types/chatownerchanged.md"
+    },
+    {
+      "name": "ChatOwnerLeft",
+      "path": "/bots/api/types/chatownerleft.md"
+    },
+    {
+      "name": "ChatPermissions",
+      "path": "/bots/api/types/chatpermissions.md"
+    },
+    {
+      "name": "ChatPhoto",
+      "path": "/bots/api/types/chatphoto.md"
+    },
+    {
+      "name": "ChatShareTheme",
+      "path": "/bots/api/types/chatsharetheme.md"
+    },
+    {
+      "name": "ChatShareThemeBackdrop",
+      "path": "/bots/api/types/chatsharethemebackdrop.md"
+    },
+    {
+      "name": "ChatShareThemeBackdrops",
+      "path": "/bots/api/types/chatsharethemebackdrops.md"
+    },
+    {
+      "name": "ChatShareThemeEmoji",
+      "path": "/bots/api/types/chatsharethemeemoji.md"
+    },
+    {
+      "name": "ChatShareThemeUniqueGift",
+      "path": "/bots/api/types/chatsharethemeuniquegift.md"
+    },
+    {
+      "name": "ChatShared",
+      "path": "/bots/api/types/chatshared.md"
+    },
+    {
+      "name": "Checklist",
+      "path": "/bots/api/types/checklist.md"
+    },
+    {
+      "name": "ChecklistTask",
+      "path": "/bots/api/types/checklisttask.md"
+    },
+    {
+      "name": "ChecklistTasksAdded",
+      "path": "/bots/api/types/checklisttasksadded.md"
+    },
+    {
+      "name": "ChecklistTasksDone",
+      "path": "/bots/api/types/checklisttasksdone.md"
+    },
+    {
+      "name": "ChosenInlineResult",
+      "path": "/bots/api/types/choseninlineresult.md"
+    },
+    {
+      "name": "Community",
+      "path": "/bots/api/types/community.md"
+    },
+    {
+      "name": "CommunityChatAdded",
+      "path": "/bots/api/types/communitychatadded.md"
+    },
+    {
+      "name": "CommunityChatJoined",
+      "path": "/bots/api/types/communitychatjoined.md"
+    },
+    {
+      "name": "CommunityChatRemoved",
+      "path": "/bots/api/types/communitychatremoved.md"
+    },
+    {
+      "name": "Contact",
+      "path": "/bots/api/types/contact.md"
+    },
+    {
+      "name": "CopyTextButton",
+      "path": "/bots/api/types/copytextbutton.md"
+    },
+    {
+      "name": "Dice",
+      "path": "/bots/api/types/dice.md"
+    },
+    {
+      "name": "DirectMessagePriceChanged",
+      "path": "/bots/api/types/directmessagepricechanged.md"
+    },
+    {
+      "name": "DirectMessagesTopic",
+      "path": "/bots/api/types/directmessagestopic.md"
+    },
+    {
+      "name": "DisabledButton",
+      "path": "/bots/api/types/disabledbutton.md"
+    },
+    {
+      "name": "Document",
+      "path": "/bots/api/types/document.md"
+    },
+    {
+      "name": "EmojiType",
+      "path": "/bots/api/types/emojitype.md"
+    },
+    {
+      "name": "EmojiTypeCustomEmoji",
+      "path": "/bots/api/types/emojitypecustomemoji.md"
+    },
+    {
+      "name": "EmojiTypeEmoji",
+      "path": "/bots/api/types/emojitypeemoji.md"
+    },
+    {
+      "name": "EncryptedCredentials",
+      "path": "/bots/api/types/encryptedcredentials.md"
+    },
+    {
+      "name": "EncryptedPassportElement",
+      "path": "/bots/api/types/encryptedpassportelement.md"
+    },
+    {
+      "name": "EphemeralMessageParameters",
+      "path": "/bots/api/types/ephemeralmessageparameters.md"
+    },
+    {
+      "name": "ExternalReplyInfo",
+      "path": "/bots/api/types/externalreplyinfo.md"
+    },
+    {
+      "name": "File",
+      "path": "/bots/api/types/file.md"
+    },
+    {
+      "name": "ForceReply",
+      "path": "/bots/api/types/forcereply.md"
+    },
+    {
+      "name": "ForumTopic",
+      "path": "/bots/api/types/forumtopic.md"
+    },
+    {
+      "name": "ForumTopicClosed",
+      "path": "/bots/api/types/forumtopicclosed.md"
+    },
+    {
+      "name": "ForumTopicCreated",
+      "path": "/bots/api/types/forumtopiccreated.md"
+    },
+    {
+      "name": "ForumTopicEdited",
+      "path": "/bots/api/types/forumtopicedited.md"
+    },
+    {
+      "name": "ForumTopicReopened",
+      "path": "/bots/api/types/forumtopicreopened.md"
+    },
+    {
+      "name": "Game",
+      "path": "/bots/api/types/game.md"
+    },
+    {
+      "name": "GameHighScore",
+      "path": "/bots/api/types/gamehighscore.md"
+    },
+    {
+      "name": "GeneralForumTopicHidden",
+      "path": "/bots/api/types/generalforumtopichidden.md"
+    },
+    {
+      "name": "GeneralForumTopicUnhidden",
+      "path": "/bots/api/types/generalforumtopicunhidden.md"
+    },
+    {
+      "name": "Gift",
+      "path": "/bots/api/types/gift.md"
+    },
+    {
+      "name": "GiftBackground",
+      "path": "/bots/api/types/giftbackground.md"
+    },
+    {
+      "name": "GiftInfo",
+      "path": "/bots/api/types/giftinfo.md"
+    },
+    {
+      "name": "Gifts",
+      "path": "/bots/api/types/gifts.md"
+    },
+    {
+      "name": "Giveaway",
+      "path": "/bots/api/types/giveaway.md"
+    },
+    {
+      "name": "GiveawayCompleted",
+      "path": "/bots/api/types/giveawaycompleted.md"
+    },
+    {
+      "name": "GiveawayCreated",
+      "path": "/bots/api/types/giveawaycreated.md"
+    },
+    {
+      "name": "GiveawayWinners",
+      "path": "/bots/api/types/giveawaywinners.md"
+    },
+    {
+      "name": "InaccessibleMessage",
+      "path": "/bots/api/types/inaccessiblemessage.md"
+    },
+    {
+      "name": "InlineKeyboardButton",
+      "path": "/bots/api/types/inlinekeyboardbutton.md"
+    },
+    {
+      "name": "InlineKeyboardMarkup",
+      "path": "/bots/api/types/inlinekeyboardmarkup.md"
+    },
+    {
+      "name": "InlineQuery",
+      "path": "/bots/api/types/inlinequery.md"
+    },
+    {
+      "name": "InlineQueryResult",
+      "path": "/bots/api/types/inlinequeryresult.md"
+    },
+    {
+      "name": "InlineQueryResultArticle",
+      "path": "/bots/api/types/inlinequeryresultarticle.md"
+    },
+    {
+      "name": "InlineQueryResultAudio",
+      "path": "/bots/api/types/inlinequeryresultaudio.md"
+    },
+    {
+      "name": "InlineQueryResultCachedAudio",
+      "path": "/bots/api/types/inlinequeryresultcachedaudio.md"
+    },
+    {
+      "name": "InlineQueryResultCachedDocument",
+      "path": "/bots/api/types/inlinequeryresultcacheddocument.md"
+    },
+    {
+      "name": "InlineQueryResultCachedGif",
+      "path": "/bots/api/types/inlinequeryresultcachedgif.md"
+    },
+    {
+      "name": "InlineQueryResultCachedMpeg4Gif",
+      "path": "/bots/api/types/inlinequeryresultcachedmpeg4gif.md"
+    },
+    {
+      "name": "InlineQueryResultCachedPhoto",
+      "path": "/bots/api/types/inlinequeryresultcachedphoto.md"
+    },
+    {
+      "name": "InlineQueryResultCachedSticker",
+      "path": "/bots/api/types/inlinequeryresultcachedsticker.md"
+    },
+    {
+      "name": "InlineQueryResultCachedVideo",
+      "path": "/bots/api/types/inlinequeryresultcachedvideo.md"
+    },
+    {
+      "name": "InlineQueryResultCachedVoice",
+      "path": "/bots/api/types/inlinequeryresultcachedvoice.md"
+    },
+    {
+      "name": "InlineQueryResultContact",
+      "path": "/bots/api/types/inlinequeryresultcontact.md"
+    },
+    {
+      "name": "InlineQueryResultDocument",
+      "path": "/bots/api/types/inlinequeryresultdocument.md"
+    },
+    {
+      "name": "InlineQueryResultGame",
+      "path": "/bots/api/types/inlinequeryresultgame.md"
+    },
+    {
+      "name": "InlineQueryResultGif",
+      "path": "/bots/api/types/inlinequeryresultgif.md"
+    },
+    {
+      "name": "InlineQueryResultLocation",
+      "path": "/bots/api/types/inlinequeryresultlocation.md"
+    },
+    {
+      "name": "InlineQueryResultMpeg4Gif",
+      "path": "/bots/api/types/inlinequeryresultmpeg4gif.md"
+    },
+    {
+      "name": "InlineQueryResultPhoto",
+      "path": "/bots/api/types/inlinequeryresultphoto.md"
+    },
+    {
+      "name": "InlineQueryResultVenue",
+      "path": "/bots/api/types/inlinequeryresultvenue.md"
+    },
+    {
+      "name": "InlineQueryResultVideo",
+      "path": "/bots/api/types/inlinequeryresultvideo.md"
+    },
+    {
+      "name": "InlineQueryResultVoice",
+      "path": "/bots/api/types/inlinequeryresultvoice.md"
+    },
+    {
+      "name": "InlineQueryResultsButton",
+      "path": "/bots/api/types/inlinequeryresultsbutton.md"
+    },
+    {
+      "name": "InputChecklist",
+      "path": "/bots/api/types/inputchecklist.md"
+    },
+    {
+      "name": "InputChecklistTask",
+      "path": "/bots/api/types/inputchecklisttask.md"
+    },
+    {
+      "name": "InputContactMessageContent",
+      "path": "/bots/api/types/inputcontactmessagecontent.md"
+    },
+    {
+      "name": "InputFile",
+      "path": "/bots/api/types/inputfile.md"
+    },
+    {
+      "name": "InputInvoiceMessageContent",
+      "path": "/bots/api/types/inputinvoicemessagecontent.md"
+    },
+    {
+      "name": "InputLocationMessageContent",
+      "path": "/bots/api/types/inputlocationmessagecontent.md"
+    },
+    {
+      "name": "InputMedia",
+      "path": "/bots/api/types/inputmedia.md"
+    },
+    {
+      "name": "InputMediaAnimation",
+      "path": "/bots/api/types/inputmediaanimation.md"
+    },
+    {
+      "name": "InputMediaAudio",
+      "path": "/bots/api/types/inputmediaaudio.md"
+    },
+    {
+      "name": "InputMediaDocument",
+      "path": "/bots/api/types/inputmediadocument.md"
+    },
+    {
+      "name": "InputMediaLink",
+      "path": "/bots/api/types/inputmedialink.md"
+    },
+    {
+      "name": "InputMediaLivePhoto",
+      "path": "/bots/api/types/inputmedialivephoto.md"
+    },
+    {
+      "name": "InputMediaLocation",
+      "path": "/bots/api/types/inputmedialocation.md"
+    },
+    {
+      "name": "InputMediaPhoto",
+      "path": "/bots/api/types/inputmediaphoto.md"
+    },
+    {
+      "name": "InputMediaSticker",
+      "path": "/bots/api/types/inputmediasticker.md"
+    },
+    {
+      "name": "InputMediaVenue",
+      "path": "/bots/api/types/inputmediavenue.md"
+    },
+    {
+      "name": "InputMediaVideo",
+      "path": "/bots/api/types/inputmediavideo.md"
+    },
+    {
+      "name": "InputMediaVoiceNote",
+      "path": "/bots/api/types/inputmediavoicenote.md"
+    },
+    {
+      "name": "InputMessageContent",
+      "path": "/bots/api/types/inputmessagecontent.md"
+    },
+    {
+      "name": "InputPaidMedia",
+      "path": "/bots/api/types/inputpaidmedia.md"
+    },
+    {
+      "name": "InputPaidMediaLivePhoto",
+      "path": "/bots/api/types/inputpaidmedialivephoto.md"
+    },
+    {
+      "name": "InputPaidMediaPhoto",
+      "path": "/bots/api/types/inputpaidmediaphoto.md"
+    },
+    {
+      "name": "InputPaidMediaVideo",
+      "path": "/bots/api/types/inputpaidmediavideo.md"
+    },
+    {
+      "name": "InputPollMedia",
+      "path": "/bots/api/types/inputpollmedia.md"
+    },
+    {
+      "name": "InputPollOption",
+      "path": "/bots/api/types/inputpolloption.md"
+    },
+    {
+      "name": "InputPollOptionMedia",
+      "path": "/bots/api/types/inputpolloptionmedia.md"
+    },
+    {
+      "name": "InputProfilePhoto",
+      "path": "/bots/api/types/inputprofilephoto.md"
+    },
+    {
+      "name": "InputProfilePhotoAnimated",
+      "path": "/bots/api/types/inputprofilephotoanimated.md"
+    },
+    {
+      "name": "InputProfilePhotoStatic",
+      "path": "/bots/api/types/inputprofilephotostatic.md"
+    },
+    {
+      "name": "InputRichBlock",
+      "path": "/bots/api/types/inputrichblock.md"
+    },
+    {
+      "name": "InputRichBlockAnchor",
+      "path": "/bots/api/types/inputrichblockanchor.md"
+    },
+    {
+      "name": "InputRichBlockAnimation",
+      "path": "/bots/api/types/inputrichblockanimation.md"
+    },
+    {
+      "name": "InputRichBlockAudio",
+      "path": "/bots/api/types/inputrichblockaudio.md"
+    },
+    {
+      "name": "InputRichBlockBlockQuotation",
+      "path": "/bots/api/types/inputrichblockblockquotation.md"
+    },
+    {
+      "name": "InputRichBlockButtons",
+      "path": "/bots/api/types/inputrichblockbuttons.md"
+    },
+    {
+      "name": "InputRichBlockCollage",
+      "path": "/bots/api/types/inputrichblockcollage.md"
+    },
+    {
+      "name": "InputRichBlockDetails",
+      "path": "/bots/api/types/inputrichblockdetails.md"
+    },
+    {
+      "name": "InputRichBlockDivider",
+      "path": "/bots/api/types/inputrichblockdivider.md"
+    },
+    {
+      "name": "InputRichBlockDocument",
+      "path": "/bots/api/types/inputrichblockdocument.md"
+    },
+    {
+      "name": "InputRichBlockExpandableBlockQuotation",
+      "path": "/bots/api/types/inputrichblockexpandableblockquotation.md"
+    },
+    {
+      "name": "InputRichBlockFooter",
+      "path": "/bots/api/types/inputrichblockfooter.md"
+    },
+    {
+      "name": "InputRichBlockList",
+      "path": "/bots/api/types/inputrichblocklist.md"
+    },
+    {
+      "name": "InputRichBlockListItem",
+      "path": "/bots/api/types/inputrichblocklistitem.md"
+    },
+    {
+      "name": "InputRichBlockMap",
+      "path": "/bots/api/types/inputrichblockmap.md"
+    },
+    {
+      "name": "InputRichBlockMathematicalExpression",
+      "path": "/bots/api/types/inputrichblockmathematicalexpression.md"
+    },
+    {
+      "name": "InputRichBlockParagraph",
+      "path": "/bots/api/types/inputrichblockparagraph.md"
+    },
+    {
+      "name": "InputRichBlockPhoto",
+      "path": "/bots/api/types/inputrichblockphoto.md"
+    },
+    {
+      "name": "InputRichBlockPreformatted",
+      "path": "/bots/api/types/inputrichblockpreformatted.md"
+    },
+    {
+      "name": "InputRichBlockPullQuotation",
+      "path": "/bots/api/types/inputrichblockpullquotation.md"
+    },
+    {
+      "name": "InputRichBlockSectionHeading",
+      "path": "/bots/api/types/inputrichblocksectionheading.md"
+    },
+    {
+      "name": "InputRichBlockSlideshow",
+      "path": "/bots/api/types/inputrichblockslideshow.md"
+    },
+    {
+      "name": "InputRichBlockTable",
+      "path": "/bots/api/types/inputrichblocktable.md"
+    },
+    {
+      "name": "InputRichBlockThinking",
+      "path": "/bots/api/types/inputrichblockthinking.md"
+    },
+    {
+      "name": "InputRichBlockVideo",
+      "path": "/bots/api/types/inputrichblockvideo.md"
+    },
+    {
+      "name": "InputRichBlockVoiceNote",
+      "path": "/bots/api/types/inputrichblockvoicenote.md"
+    },
+    {
+      "name": "InputRichMessage",
+      "path": "/bots/api/types/inputrichmessage.md"
+    },
+    {
+      "name": "InputRichMessageContent",
+      "path": "/bots/api/types/inputrichmessagecontent.md"
+    },
+    {
+      "name": "InputRichMessageMedia",
+      "path": "/bots/api/types/inputrichmessagemedia.md"
+    },
+    {
+      "name": "InputSharedWidgetMessageContent",
+      "path": "/bots/api/types/inputsharedwidgetmessagecontent.md"
+    },
+    {
+      "name": "InputSticker",
+      "path": "/bots/api/types/inputsticker.md"
+    },
+    {
+      "name": "InputStoryContent",
+      "path": "/bots/api/types/inputstorycontent.md"
+    },
+    {
+      "name": "InputStoryContentPhoto",
+      "path": "/bots/api/types/inputstorycontentphoto.md"
+    },
+    {
+      "name": "InputStoryContentVideo",
+      "path": "/bots/api/types/inputstorycontentvideo.md"
+    },
+    {
+      "name": "InputTextMessageContent",
+      "path": "/bots/api/types/inputtextmessagecontent.md"
+    },
+    {
+      "name": "InputVenueMessageContent",
+      "path": "/bots/api/types/inputvenuemessagecontent.md"
+    },
+    {
+      "name": "InputWidgetMessageContent",
+      "path": "/bots/api/types/inputwidgetmessagecontent.md"
+    },
+    {
+      "name": "Invoice",
+      "path": "/bots/api/types/invoice.md"
+    },
+    {
+      "name": "KeyboardButton",
+      "path": "/bots/api/types/keyboardbutton.md"
+    },
+    {
+      "name": "KeyboardButtonPollType",
+      "path": "/bots/api/types/keyboardbuttonpolltype.md"
+    },
+    {
+      "name": "KeyboardButtonRequestChat",
+      "path": "/bots/api/types/keyboardbuttonrequestchat.md"
+    },
+    {
+      "name": "KeyboardButtonRequestManagedBot",
+      "path": "/bots/api/types/keyboardbuttonrequestmanagedbot.md"
+    },
+    {
+      "name": "KeyboardButtonRequestUsers",
+      "path": "/bots/api/types/keyboardbuttonrequestusers.md"
+    },
+    {
+      "name": "LabeledPrice",
+      "path": "/bots/api/types/labeledprice.md"
+    },
+    {
+      "name": "Link",
+      "path": "/bots/api/types/link.md"
+    },
+    {
+      "name": "LinkPreviewOptions",
+      "path": "/bots/api/types/linkpreviewoptions.md"
+    },
+    {
+      "name": "LivePhoto",
+      "path": "/bots/api/types/livephoto.md"
+    },
+    {
+      "name": "Location",
+      "path": "/bots/api/types/location.md"
+    },
+    {
+      "name": "LocationAddress",
+      "path": "/bots/api/types/locationaddress.md"
+    },
+    {
+      "name": "LoginUrl",
+      "path": "/bots/api/types/loginurl.md"
+    },
+    {
+      "name": "ManagedBotCreated",
+      "path": "/bots/api/types/managedbotcreated.md"
+    },
+    {
+      "name": "ManagedBotUpdated",
+      "path": "/bots/api/types/managedbotupdated.md"
+    },
+    {
+      "name": "MaskPosition",
+      "path": "/bots/api/types/maskposition.md"
+    },
+    {
+      "name": "MaybeInaccessibleMessage",
+      "path": "/bots/api/types/maybeinaccessiblemessage.md"
+    },
+    {
+      "name": "MenuButton",
+      "path": "/bots/api/types/menubutton.md"
+    },
+    {
+      "name": "MenuButtonCommands",
+      "path": "/bots/api/types/menubuttoncommands.md"
+    },
+    {
+      "name": "MenuButtonDefault",
+      "path": "/bots/api/types/menubuttondefault.md"
+    },
+    {
+      "name": "MenuButtonWebApp",
+      "path": "/bots/api/types/menubuttonwebapp.md"
+    },
+    {
+      "name": "Message",
+      "path": "/bots/api/types/message.md"
+    },
+    {
+      "name": "MessageAutoDeleteTimerChanged",
+      "path": "/bots/api/types/messageautodeletetimerchanged.md"
+    },
+    {
+      "name": "MessageEntity",
+      "path": "/bots/api/types/messageentity.md"
+    },
+    {
+      "name": "MessageGenerationStopped",
+      "path": "/bots/api/types/messagegenerationstopped.md"
+    },
+    {
+      "name": "MessageId",
+      "path": "/bots/api/types/messageid.md"
+    },
+    {
+      "name": "MessageOrigin",
+      "path": "/bots/api/types/messageorigin.md"
+    },
+    {
+      "name": "MessageOriginChannel",
+      "path": "/bots/api/types/messageoriginchannel.md"
+    },
+    {
+      "name": "MessageOriginChat",
+      "path": "/bots/api/types/messageoriginchat.md"
+    },
+    {
+      "name": "MessageOriginHiddenUser",
+      "path": "/bots/api/types/messageoriginhiddenuser.md"
+    },
+    {
+      "name": "MessageOriginUser",
+      "path": "/bots/api/types/messageoriginuser.md"
+    },
+    {
+      "name": "MessageReactionCountUpdated",
+      "path": "/bots/api/types/messagereactioncountupdated.md"
+    },
+    {
+      "name": "MessageReactionUpdated",
+      "path": "/bots/api/types/messagereactionupdated.md"
+    },
+    {
+      "name": "OrderInfo",
+      "path": "/bots/api/types/orderinfo.md"
+    },
+    {
+      "name": "OwnedGift",
+      "path": "/bots/api/types/ownedgift.md"
+    },
+    {
+      "name": "OwnedGiftRegular",
+      "path": "/bots/api/types/ownedgiftregular.md"
+    },
+    {
+      "name": "OwnedGiftUnique",
+      "path": "/bots/api/types/ownedgiftunique.md"
+    },
+    {
+      "name": "OwnedGifts",
+      "path": "/bots/api/types/ownedgifts.md"
+    },
+    {
+      "name": "PaidMedia",
+      "path": "/bots/api/types/paidmedia.md"
+    },
+    {
+      "name": "PaidMediaInfo",
+      "path": "/bots/api/types/paidmediainfo.md"
+    },
+    {
+      "name": "PaidMediaLivePhoto",
+      "path": "/bots/api/types/paidmedialivephoto.md"
+    },
+    {
+      "name": "PaidMediaPhoto",
+      "path": "/bots/api/types/paidmediaphoto.md"
+    },
+    {
+      "name": "PaidMediaPreview",
+      "path": "/bots/api/types/paidmediapreview.md"
+    },
+    {
+      "name": "PaidMediaPurchased",
+      "path": "/bots/api/types/paidmediapurchased.md"
+    },
+    {
+      "name": "PaidMediaVideo",
+      "path": "/bots/api/types/paidmediavideo.md"
+    },
+    {
+      "name": "PaidMessagePriceChanged",
+      "path": "/bots/api/types/paidmessagepricechanged.md"
+    },
+    {
+      "name": "PaidMessagesWaived",
+      "path": "/bots/api/types/paidmessageswaived.md"
+    },
+    {
+      "name": "PassportData",
+      "path": "/bots/api/types/passportdata.md"
+    },
+    {
+      "name": "PassportElementError",
+      "path": "/bots/api/types/passportelementerror.md"
+    },
+    {
+      "name": "PassportElementErrorDataField",
+      "path": "/bots/api/types/passportelementerrordatafield.md"
+    },
+    {
+      "name": "PassportElementErrorFile",
+      "path": "/bots/api/types/passportelementerrorfile.md"
+    },
+    {
+      "name": "PassportElementErrorFiles",
+      "path": "/bots/api/types/passportelementerrorfiles.md"
+    },
+    {
+      "name": "PassportElementErrorFrontSide",
+      "path": "/bots/api/types/passportelementerrorfrontside.md"
+    },
+    {
+      "name": "PassportElementErrorReverseSide",
+      "path": "/bots/api/types/passportelementerrorreverseside.md"
+    },
+    {
+      "name": "PassportElementErrorSelfie",
+      "path": "/bots/api/types/passportelementerrorselfie.md"
+    },
+    {
+      "name": "PassportElementErrorTranslationFile",
+      "path": "/bots/api/types/passportelementerrortranslationfile.md"
+    },
+    {
+      "name": "PassportElementErrorTranslationFiles",
+      "path": "/bots/api/types/passportelementerrortranslationfiles.md"
+    },
+    {
+      "name": "PassportElementErrorUnspecified",
+      "path": "/bots/api/types/passportelementerrorunspecified.md"
+    },
+    {
+      "name": "PassportFile",
+      "path": "/bots/api/types/passportfile.md"
+    },
+    {
+      "name": "PhotoSize",
+      "path": "/bots/api/types/photosize.md"
+    },
+    {
+      "name": "Poll",
+      "path": "/bots/api/types/poll.md"
+    },
+    {
+      "name": "PollAnswer",
+      "path": "/bots/api/types/pollanswer.md"
+    },
+    {
+      "name": "PollMedia",
+      "path": "/bots/api/types/pollmedia.md"
+    },
+    {
+      "name": "PollOption",
+      "path": "/bots/api/types/polloption.md"
+    },
+    {
+      "name": "PollOptionAdded",
+      "path": "/bots/api/types/polloptionadded.md"
+    },
+    {
+      "name": "PollOptionDeleted",
+      "path": "/bots/api/types/polloptiondeleted.md"
+    },
+    {
+      "name": "PreCheckoutQuery",
+      "path": "/bots/api/types/precheckoutquery.md"
+    },
+    {
+      "name": "PreparedInlineMessage",
+      "path": "/bots/api/types/preparedinlinemessage.md"
+    },
+    {
+      "name": "PreparedKeyboardButton",
+      "path": "/bots/api/types/preparedkeyboardbutton.md"
+    },
+    {
+      "name": "ProximityAlertTriggered",
+      "path": "/bots/api/types/proximityalerttriggered.md"
+    },
+    {
+      "name": "ReactionCount",
+      "path": "/bots/api/types/reactioncount.md"
+    },
+    {
+      "name": "ReactionType",
+      "path": "/bots/api/types/reactiontype.md"
+    },
+    {
+      "name": "ReactionTypeCustomEmoji",
+      "path": "/bots/api/types/reactiontypecustomemoji.md"
+    },
+    {
+      "name": "ReactionTypeEmoji",
+      "path": "/bots/api/types/reactiontypeemoji.md"
+    },
+    {
+      "name": "ReactionTypePaid",
+      "path": "/bots/api/types/reactiontypepaid.md"
+    },
+    {
+      "name": "RefundedPayment",
+      "path": "/bots/api/types/refundedpayment.md"
+    },
+    {
+      "name": "ReplyKeyboardMarkup",
+      "path": "/bots/api/types/replykeyboardmarkup.md"
+    },
+    {
+      "name": "ReplyKeyboardRemove",
+      "path": "/bots/api/types/replykeyboardremove.md"
+    },
+    {
+      "name": "ReplyParameters",
+      "path": "/bots/api/types/replyparameters.md"
+    },
+    {
+      "name": "ResponseParameters",
+      "path": "/bots/api/types/responseparameters.md"
+    },
+    {
+      "name": "RevenueWithdrawalState",
+      "path": "/bots/api/types/revenuewithdrawalstate.md"
+    },
+    {
+      "name": "RevenueWithdrawalStateFailed",
+      "path": "/bots/api/types/revenuewithdrawalstatefailed.md"
+    },
+    {
+      "name": "RevenueWithdrawalStatePending",
+      "path": "/bots/api/types/revenuewithdrawalstatepending.md"
+    },
+    {
+      "name": "RevenueWithdrawalStateSucceeded",
+      "path": "/bots/api/types/revenuewithdrawalstatesucceeded.md"
+    },
+    {
+      "name": "RichBlock",
+      "path": "/bots/api/types/richblock.md"
+    },
+    {
+      "name": "RichBlockAnchor",
+      "path": "/bots/api/types/richblockanchor.md"
+    },
+    {
+      "name": "RichBlockAnimation",
+      "path": "/bots/api/types/richblockanimation.md"
+    },
+    {
+      "name": "RichBlockAudio",
+      "path": "/bots/api/types/richblockaudio.md"
+    },
+    {
+      "name": "RichBlockBlockQuotation",
+      "path": "/bots/api/types/richblockblockquotation.md"
+    },
+    {
+      "name": "RichBlockButtons",
+      "path": "/bots/api/types/richblockbuttons.md"
+    },
+    {
+      "name": "RichBlockCaption",
+      "path": "/bots/api/types/richblockcaption.md"
+    },
+    {
+      "name": "RichBlockCollage",
+      "path": "/bots/api/types/richblockcollage.md"
+    },
+    {
+      "name": "RichBlockDetails",
+      "path": "/bots/api/types/richblockdetails.md"
+    },
+    {
+      "name": "RichBlockDivider",
+      "path": "/bots/api/types/richblockdivider.md"
+    },
+    {
+      "name": "RichBlockDocument",
+      "path": "/bots/api/types/richblockdocument.md"
+    },
+    {
+      "name": "RichBlockExpandableBlockQuotation",
+      "path": "/bots/api/types/richblockexpandableblockquotation.md"
+    },
+    {
+      "name": "RichBlockFooter",
+      "path": "/bots/api/types/richblockfooter.md"
+    },
+    {
+      "name": "RichBlockList",
+      "path": "/bots/api/types/richblocklist.md"
+    },
+    {
+      "name": "RichBlockListItem",
+      "path": "/bots/api/types/richblocklistitem.md"
+    },
+    {
+      "name": "RichBlockMap",
+      "path": "/bots/api/types/richblockmap.md"
+    },
+    {
+      "name": "RichBlockMathematicalExpression",
+      "path": "/bots/api/types/richblockmathematicalexpression.md"
+    },
+    {
+      "name": "RichBlockParagraph",
+      "path": "/bots/api/types/richblockparagraph.md"
+    },
+    {
+      "name": "RichBlockPhoto",
+      "path": "/bots/api/types/richblockphoto.md"
+    },
+    {
+      "name": "RichBlockPreformatted",
+      "path": "/bots/api/types/richblockpreformatted.md"
+    },
+    {
+      "name": "RichBlockPullQuotation",
+      "path": "/bots/api/types/richblockpullquotation.md"
+    },
+    {
+      "name": "RichBlockSectionHeading",
+      "path": "/bots/api/types/richblocksectionheading.md"
+    },
+    {
+      "name": "RichBlockSlideshow",
+      "path": "/bots/api/types/richblockslideshow.md"
+    },
+    {
+      "name": "RichBlockTable",
+      "path": "/bots/api/types/richblocktable.md"
+    },
+    {
+      "name": "RichBlockTableCell",
+      "path": "/bots/api/types/richblocktablecell.md"
+    },
+    {
+      "name": "RichBlockThinking",
+      "path": "/bots/api/types/richblockthinking.md"
+    },
+    {
+      "name": "RichBlockVideo",
+      "path": "/bots/api/types/richblockvideo.md"
+    },
+    {
+      "name": "RichBlockVoiceNote",
+      "path": "/bots/api/types/richblockvoicenote.md"
+    },
+    {
+      "name": "RichMessage",
+      "path": "/bots/api/types/richmessage.md"
+    },
+    {
+      "name": "RichMessageButton",
+      "path": "/bots/api/types/richmessagebutton.md"
+    },
+    {
+      "name": "RichText",
+      "path": "/bots/api/types/richtext.md"
+    },
+    {
+      "name": "RichTextAnchor",
+      "path": "/bots/api/types/richtextanchor.md"
+    },
+    {
+      "name": "RichTextAnchorLink",
+      "path": "/bots/api/types/richtextanchorlink.md"
+    },
+    {
+      "name": "RichTextBankCardNumber",
+      "path": "/bots/api/types/richtextbankcardnumber.md"
+    },
+    {
+      "name": "RichTextBold",
+      "path": "/bots/api/types/richtextbold.md"
+    },
+    {
+      "name": "RichTextBotCommand",
+      "path": "/bots/api/types/richtextbotcommand.md"
+    },
+    {
+      "name": "RichTextButton",
+      "path": "/bots/api/types/richtextbutton.md"
+    },
+    {
+      "name": "RichTextCashtag",
+      "path": "/bots/api/types/richtextcashtag.md"
+    },
+    {
+      "name": "RichTextCode",
+      "path": "/bots/api/types/richtextcode.md"
+    },
+    {
+      "name": "RichTextCustomEmoji",
+      "path": "/bots/api/types/richtextcustomemoji.md"
+    },
+    {
+      "name": "RichTextDateTime",
+      "path": "/bots/api/types/richtextdatetime.md"
+    },
+    {
+      "name": "RichTextEmailAddress",
+      "path": "/bots/api/types/richtextemailaddress.md"
+    },
+    {
+      "name": "RichTextHashtag",
+      "path": "/bots/api/types/richtexthashtag.md"
+    },
+    {
+      "name": "RichTextItalic",
+      "path": "/bots/api/types/richtextitalic.md"
+    },
+    {
+      "name": "RichTextMarked",
+      "path": "/bots/api/types/richtextmarked.md"
+    },
+    {
+      "name": "RichTextMathematicalExpression",
+      "path": "/bots/api/types/richtextmathematicalexpression.md"
+    },
+    {
+      "name": "RichTextMention",
+      "path": "/bots/api/types/richtextmention.md"
+    },
+    {
+      "name": "RichTextPhoneNumber",
+      "path": "/bots/api/types/richtextphonenumber.md"
+    },
+    {
+      "name": "RichTextReference",
+      "path": "/bots/api/types/richtextreference.md"
+    },
+    {
+      "name": "RichTextReferenceLink",
+      "path": "/bots/api/types/richtextreferencelink.md"
+    },
+    {
+      "name": "RichTextSpoiler",
+      "path": "/bots/api/types/richtextspoiler.md"
+    },
+    {
+      "name": "RichTextStrikethrough",
+      "path": "/bots/api/types/richtextstrikethrough.md"
+    },
+    {
+      "name": "RichTextSubscript",
+      "path": "/bots/api/types/richtextsubscript.md"
+    },
+    {
+      "name": "RichTextSuperscript",
+      "path": "/bots/api/types/richtextsuperscript.md"
+    },
+    {
+      "name": "RichTextTextMention",
+      "path": "/bots/api/types/richtexttextmention.md"
+    },
+    {
+      "name": "RichTextTonAddress",
+      "path": "/bots/api/types/richtexttonaddress.md"
+    },
+    {
+      "name": "RichTextUnderline",
+      "path": "/bots/api/types/richtextunderline.md"
+    },
+    {
+      "name": "RichTextUrl",
+      "path": "/bots/api/types/richtexturl.md"
+    },
+    {
+      "name": "SentGuestMessage",
+      "path": "/bots/api/types/sentguestmessage.md"
+    },
+    {
+      "name": "SentWebAppMessage",
+      "path": "/bots/api/types/sentwebappmessage.md"
+    },
+    {
+      "name": "SharedUser",
+      "path": "/bots/api/types/shareduser.md"
+    },
+    {
+      "name": "SharedWidgetQuery",
+      "path": "/bots/api/types/sharedwidgetquery.md"
+    },
+    {
+      "name": "ShippingAddress",
+      "path": "/bots/api/types/shippingaddress.md"
+    },
+    {
+      "name": "ShippingOption",
+      "path": "/bots/api/types/shippingoption.md"
+    },
+    {
+      "name": "ShippingQuery",
+      "path": "/bots/api/types/shippingquery.md"
+    },
+    {
+      "name": "StarAmount",
+      "path": "/bots/api/types/staramount.md"
+    },
+    {
+      "name": "StarTransaction",
+      "path": "/bots/api/types/startransaction.md"
+    },
+    {
+      "name": "StarTransactions",
+      "path": "/bots/api/types/startransactions.md"
+    },
+    {
+      "name": "Sticker",
+      "path": "/bots/api/types/sticker.md"
+    },
+    {
+      "name": "StickerSet",
+      "path": "/bots/api/types/stickerset.md"
+    },
+    {
+      "name": "Story",
+      "path": "/bots/api/types/story.md"
+    },
+    {
+      "name": "StoryArea",
+      "path": "/bots/api/types/storyarea.md"
+    },
+    {
+      "name": "StoryAreaType",
+      "path": "/bots/api/types/storyareatype.md"
+    },
+    {
+      "name": "StoryAreaTypeLink",
+      "path": "/bots/api/types/storyareatypelink.md"
+    },
+    {
+      "name": "StoryAreaTypeLocation",
+      "path": "/bots/api/types/storyareatypelocation.md"
+    },
+    {
+      "name": "StoryAreaTypeSuggestedReaction",
+      "path": "/bots/api/types/storyareatypesuggestedreaction.md"
+    },
+    {
+      "name": "StoryAreaTypeUniqueGift",
+      "path": "/bots/api/types/storyareatypeuniquegift.md"
+    },
+    {
+      "name": "StoryAreaTypeWeather",
+      "path": "/bots/api/types/storyareatypeweather.md"
+    },
+    {
+      "name": "SuccessfulPayment",
+      "path": "/bots/api/types/successfulpayment.md"
+    },
+    {
+      "name": "SuggestedPostApprovalFailed",
+      "path": "/bots/api/types/suggestedpostapprovalfailed.md"
+    },
+    {
+      "name": "SuggestedPostApproved",
+      "path": "/bots/api/types/suggestedpostapproved.md"
+    },
+    {
+      "name": "SuggestedPostDeclined",
+      "path": "/bots/api/types/suggestedpostdeclined.md"
+    },
+    {
+      "name": "SuggestedPostInfo",
+      "path": "/bots/api/types/suggestedpostinfo.md"
+    },
+    {
+      "name": "SuggestedPostPaid",
+      "path": "/bots/api/types/suggestedpostpaid.md"
+    },
+    {
+      "name": "SuggestedPostParameters",
+      "path": "/bots/api/types/suggestedpostparameters.md"
+    },
+    {
+      "name": "SuggestedPostPrice",
+      "path": "/bots/api/types/suggestedpostprice.md"
+    },
+    {
+      "name": "SuggestedPostRefunded",
+      "path": "/bots/api/types/suggestedpostrefunded.md"
+    },
+    {
+      "name": "SwitchInlineQueryChosenChat",
+      "path": "/bots/api/types/switchinlinequerychosenchat.md"
+    },
+    {
+      "name": "TextQuote",
+      "path": "/bots/api/types/textquote.md"
+    },
+    {
+      "name": "TonNft",
+      "path": "/bots/api/types/tonnft.md"
+    },
+    {
+      "name": "TonNftAttribute",
+      "path": "/bots/api/types/tonnftattribute.md"
+    },
+    {
+      "name": "TonWalletCard",
+      "path": "/bots/api/types/tonwalletcard.md"
+    },
+    {
+      "name": "TonWalletCardSticker",
+      "path": "/bots/api/types/tonwalletcardsticker.md"
+    },
+    {
+      "name": "TonWalletTransfer",
+      "path": "/bots/api/types/tonwallettransfer.md"
+    },
+    {
+      "name": "TransactionPartner",
+      "path": "/bots/api/types/transactionpartner.md"
+    },
+    {
+      "name": "TransactionPartnerAffiliateProgram",
+      "path": "/bots/api/types/transactionpartneraffiliateprogram.md"
+    },
+    {
+      "name": "TransactionPartnerChat",
+      "path": "/bots/api/types/transactionpartnerchat.md"
+    },
+    {
+      "name": "TransactionPartnerFragment",
+      "path": "/bots/api/types/transactionpartnerfragment.md"
+    },
+    {
+      "name": "TransactionPartnerOther",
+      "path": "/bots/api/types/transactionpartnerother.md"
+    },
+    {
+      "name": "TransactionPartnerTelegramAds",
+      "path": "/bots/api/types/transactionpartnertelegramads.md"
+    },
+    {
+      "name": "TransactionPartnerTelegramApi",
+      "path": "/bots/api/types/transactionpartnertelegramapi.md"
+    },
+    {
+      "name": "TransactionPartnerUser",
+      "path": "/bots/api/types/transactionpartneruser.md"
+    },
+    {
+      "name": "UniqueGift",
+      "path": "/bots/api/types/uniquegift.md"
+    },
+    {
+      "name": "UniqueGiftBackdrop",
+      "path": "/bots/api/types/uniquegiftbackdrop.md"
+    },
+    {
+      "name": "UniqueGiftBackdropColors",
+      "path": "/bots/api/types/uniquegiftbackdropcolors.md"
+    },
+    {
+      "name": "UniqueGiftColors",
+      "path": "/bots/api/types/uniquegiftcolors.md"
+    },
+    {
+      "name": "UniqueGiftInfo",
+      "path": "/bots/api/types/uniquegiftinfo.md"
+    },
+    {
+      "name": "UniqueGiftModel",
+      "path": "/bots/api/types/uniquegiftmodel.md"
+    },
+    {
+      "name": "UniqueGiftSymbol",
+      "path": "/bots/api/types/uniquegiftsymbol.md"
+    },
+    {
+      "name": "Update",
+      "path": "/bots/api/types/update.md"
+    },
+    {
+      "name": "User",
+      "path": "/bots/api/types/user.md"
+    },
+    {
+      "name": "UserChatBoosts",
+      "path": "/bots/api/types/userchatboosts.md"
+    },
+    {
+      "name": "UserProfileAudios",
+      "path": "/bots/api/types/userprofileaudios.md"
+    },
+    {
+      "name": "UserProfilePhotos",
+      "path": "/bots/api/types/userprofilephotos.md"
+    },
+    {
+      "name": "UserRating",
+      "path": "/bots/api/types/userrating.md"
+    },
+    {
+      "name": "UsersShared",
+      "path": "/bots/api/types/usersshared.md"
+    },
+    {
+      "name": "Venue",
+      "path": "/bots/api/types/venue.md"
+    },
+    {
+      "name": "Video",
+      "path": "/bots/api/types/video.md"
+    },
+    {
+      "name": "VideoChatEnded",
+      "path": "/bots/api/types/videochatended.md"
+    },
+    {
+      "name": "VideoChatParticipantsInvited",
+      "path": "/bots/api/types/videochatparticipantsinvited.md"
+    },
+    {
+      "name": "VideoChatScheduled",
+      "path": "/bots/api/types/videochatscheduled.md"
+    },
+    {
+      "name": "VideoChatStarted",
+      "path": "/bots/api/types/videochatstarted.md"
+    },
+    {
+      "name": "VideoNote",
+      "path": "/bots/api/types/videonote.md"
+    },
+    {
+      "name": "VideoQuality",
+      "path": "/bots/api/types/videoquality.md"
+    },
+    {
+      "name": "Voice",
+      "path": "/bots/api/types/voice.md"
+    },
+    {
+      "name": "WebAppData",
+      "path": "/bots/api/types/webappdata.md"
+    },
+    {
+      "name": "WebAppInfo",
+      "path": "/bots/api/types/webappinfo.md"
+    },
+    {
+      "name": "WebhookInfo",
+      "path": "/bots/api/types/webhookinfo.md"
+    },
+    {
+      "name": "Widget",
+      "path": "/bots/api/types/widget.md"
+    },
+    {
+      "name": "WidgetQuery",
+      "path": "/bots/api/types/widgetquery.md"
+    },
+    {
+      "name": "WidgetQueryType",
+      "path": "/bots/api/types/widgetquerytype.md"
+    },
+    {
+      "name": "WidgetQueryTypeData",
+      "path": "/bots/api/types/widgetquerytypedata.md"
+    },
+    {
+      "name": "WidgetQueryTypeSentTransaction",
+      "path": "/bots/api/types/widgetquerytypesenttransaction.md"
+    },
+    {
+      "name": "WidgetQueryTypeSignData",
+      "path": "/bots/api/types/widgetquerytypesigndata.md"
+    },
+    {
+      "name": "WidgetQueryWallet",
+      "path": "/bots/api/types/widgetquerywallet.md"
+    },
+    {
+      "name": "WriteAccessAllowed",
+      "path": "/bots/api/types/writeaccessallowed.md"
+    }
+  ]
+}

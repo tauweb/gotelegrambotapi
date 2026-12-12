@@ -1,0 +1,11 @@
+{
+  "editMessageText": {
+    "returns": "Message or True"
+  },
+  "InputFile": {
+    "opaque": true
+  },
+  "sendMediaGroup": {
+    "returns": "Array of Message"
+  }
+}

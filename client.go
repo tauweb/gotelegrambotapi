@@ -1,0 +1,114 @@
+// Package telegrambotapi provides a client for the Telegram Bot API.
+package telegrambotapi
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"regexp"
+	"strings"
+	"time"
+)
+
+const (
+	defaultEndpoint = "https://api.telegram.org"
+	defaultTimeout  = 2 * time.Minute
+)
+
+var (
+	tokenPattern  = regexp.MustCompile(`^[0-9]+:[A-Za-z0-9_-]+$`)
+	methodPattern = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9]*$`)
+)
+
+// Config configures a cloud or self-hosted Telegram Bot API client.
+type Config struct {
+	Token string
+	// BaseURL defaults to https://api.telegram.org. A path prefix is allowed.
+	BaseURL string
+	// HTTPClient is optional. Its transport and timeout are reused, but the
+	// bot token is never forwarded through an HTTP redirect.
+	HTTPClient *http.Client
+}
+
+// Client is safe for concurrent calls after construction. It never retries.
+type Client struct {
+	endpoint url.URL
+	botPath  string
+	filePath string
+	http     *http.Client
+	redact   *strings.Replacer
+}
+
+// New validates configuration without making a network request.
+func New(config Config) (*Client, error) {
+	if !tokenPattern.MatchString(config.Token) {
+		return nil, errors.New("telegrambotapi: invalid bot token format")
+	}
+	base := config.BaseURL
+	if base == "" {
+		base = defaultEndpoint
+	}
+	endpoint, err := url.Parse(base)
+	if err != nil || endpoint.Hostname() == "" || endpoint.User != nil ||
+		endpoint.RawQuery != "" || endpoint.ForceQuery || endpoint.Fragment != "" ||
+		(endpoint.Scheme != "https" && endpoint.Scheme != "http") {
+		return nil, errors.New("telegrambotapi: invalid API base URL")
+	}
+	httpClient := http.Client{Timeout: defaultTimeout}
+	if config.HTTPClient != nil {
+		httpClient = *config.HTTPClient
+	}
+	httpClient.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	prefix := strings.TrimRight(endpoint.Path, "/")
+	return &Client{
+		endpoint: *endpoint,
+		botPath:  prefix + "/bot" + config.Token + "/",
+		filePath: prefix + "/file/bot" + config.Token + "/",
+		http:     &httpClient,
+		redact: strings.NewReplacer(config.Token, "[redacted]",
+			url.QueryEscape(config.Token), "[redacted]",
+			strings.ReplaceAll(config.Token, ":", "%3a"), "[redacted]"),
+	}, nil
+}
+
+// Call invokes any Bot API method with JSON parameters. Explicit zero and
+// false values are preserved when supplied in a map or a non-omitempty field.
+// Result, when non-nil, must be a pointer accepted by json.Unmarshal.
+func (c *Client) Call(ctx context.Context, method string, params any, result any) error {
+	if !methodPattern.MatchString(method) {
+		return errors.New("telegrambotapi: invalid API method name")
+	}
+	if params == nil {
+		params = struct{}{}
+	}
+	payload, err := json.Marshal(params)
+	if err != nil {
+		return fmt.Errorf("telegrambotapi: encode %s parameters: %w", method, err)
+	}
+	return c.request(ctx, method, "application/json", bytes.NewReader(payload), result)
+}
+
+func (c *Client) request(ctx context.Context, method, contentType string, body io.Reader, result any) error {
+	if err := ctx.Err(); err != nil {
+		return transportError(ctx, method, err)
+	}
+	target := c.endpoint
+	target.Path, target.RawPath = c.botPath+method, ""
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target.String(), body)
+	if err != nil {
+		return fmt.Errorf("telegrambotapi: build %s request", method)
+	}
+	req.Header.Set("Content-Type", contentType)
+	req.Header.Set("Accept", "application/json")
+	res, err := c.http.Do(req)
+	if err != nil {
+		return transportError(ctx, method, err)
+	}
+	defer res.Body.Close()
+	return c.decodeResponse(ctx, method, res, result)
+}
