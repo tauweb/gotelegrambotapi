@@ -9,6 +9,7 @@
   that preserves unrecognized top-level fields.
 - Optional sequential polling, saved cursor support, and authenticated HTTP
   webhook handling.
+- `GetUpdatesRaw` returns the original JSON of each update for existing dispatchers.
 - Optional command and callback routing, middleware, and keyboard helpers.
 - Reproducible generation, wire-level fixtures, runnable examples, and an
   opt-in live tests for read-only methods and a file round trip.
