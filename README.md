@@ -217,11 +217,39 @@ Use the same helper on an individual route handler for route-specific logic.
 
 From the module directory, set `BOT_TOKEN` to a dedicated test bot's token:
 
+The commands below run the examples without editing their source. For
+`CHAT_ID`, use the numeric ID of a chat where your bot can post. For
+`FILE_ID`, use a file ID received by the same bot.
+
+```sh
+export BOT_TOKEN='your-test-bot-token'
+go run ./examples/send-poll 123456789
+go run ./examples/send-formatted 123456789 'Sam & Alex'
+go run ./examples/download-file 'your-file-id' downloaded.bin
+```
+
+The formatted message uses entities rather than HTML or Markdown, so user
+input needs no markup escaping. The download example refuses to overwrite an
+existing destination and removes incomplete downloads.
+
+Run the [personal to-do bot](examples/todo-bot/) with
+`go run ./examples/todo-bot` after setting `BOT_TOKEN`. Use a test bot with
+no webhook or other poller running. Open its private chat, send `/start`,
+then `/add Buy milk` and try **Done**, **Undo**, or **Delete**. Use `/tasks`
+to reopen the list. The example stores tasks locally in `todo-tasks.json`;
+set `TODO_FILE` to choose another path. Run only one instance per task file.
+
 The [external welcome bot](examples/external-bot/) is a separate Go module
 that imports only public SDK packages. It can be compiled without a token.
 
 - `go run ./examples/send-reply` shows polling and `ReplyText`, without
   routing or keyboards. Run it with no webhook registered.
+- `BOT_TOKEN=... go run ./examples/send-album CHAT_ID photo.jpg PHOTO_FILE_ID`
+  streams a local JPEG alongside a photo already stored in Telegram. Use a
+  photo file ID obtained by the same bot.
+- [Testable usage patterns](examples/patterns/examples_test.go) cover formatted
+  entities with UTF-16 offsets and handling Telegram's rate-limit delay. Run
+  them with `go test ./examples/patterns`; no token is needed.
 
 The two examples below share a router and timeout middleware. Send the bot a
 text message, then press **Acknowledge** under its reply to try callback routing.
