@@ -311,6 +311,23 @@ Telegram references. Use `go doc ./models` for the SDK conventions or
 See [API_METHODS.md](API_METHODS.md) for all Telegram methods and the
 mapping from the JSON `result` field to the SDK's Go return type.
 
+## Repository layout
+
+| Path | What it contains |
+| --- | --- |
+| Root package | The Bot API client, generated methods, request transport, file uploads and downloads, and API error helpers. |
+| [`models/`](models/) | Telegram types, including messages, updates, keyboards, and typed variants. Method parameter structs are in the root package. |
+| [`bot/`](bot/) | Optional update routing, command parsing, callback filters, and middleware. |
+| [`keyboard/`](keyboard/) | Builders for inline and reply keyboards. |
+| [`updates/`](updates/) | Long polling and webhook delivery helpers. |
+| [`examples/`](examples/) | Runnable examples, including polling, webhooks, media uploads, and a personal to-do bot. |
+| [`cmd/`](cmd/) | Maintainer tools: `botapi-inventory` records the API index, `botapi-schema` extracts a schema from saved documentation, and `botapi-gen` generates Go code from the pinned schema. |
+| [`internal/`](internal/) | Private implementations for the maintainer tools and shared example code. These packages cannot be imported by applications outside this module. |
+
+To write a bot, import the root package and whichever public packages you
+need. The generated Go files are checked into the repository, so you do not
+need to build or run anything in `cmd/` to use the SDK.
+
 ## Updating the API inventory
 
 `inventory-10.5.json` pins the public surface of the release by name and path.
