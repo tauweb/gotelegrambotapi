@@ -13,8 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/tauweb/telegrambotapi/internal/inventory"
-	"github.com/tauweb/telegrambotapi/internal/schema"
+	"github.com/tauweb/gotelegrambotapi/internal/inventory"
+	"github.com/tauweb/gotelegrambotapi/internal/schema"
 )
 
 func main() {

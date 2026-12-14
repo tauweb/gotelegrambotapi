@@ -1,7 +1,7 @@
 // Package keyboard provides helpers for constructing Telegram keyboards.
 package keyboard
 
-import "github.com/tauweb/telegrambotapi/models"
+import "github.com/tauweb/gotelegrambotapi/models"
 
 // Inline builds markup from explicit rows, omitting empty rows.
 // With no buttons it returns an empty grid, useful when clearing markup.

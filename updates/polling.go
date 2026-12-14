@@ -10,8 +10,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 // Handler processes one update. Returning an error leaves it unacknowledged
@@ -20,7 +20,7 @@ type Handler func(context.Context, *models.Update) error
 
 // PollingClient is the Bot API surface needed for polling.
 type PollingClient interface {
-	GetUpdates(context.Context, *telegrambotapi.GetUpdatesParams) ([]*models.Update, error)
+	GetUpdates(context.Context, *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error)
 }
 
 type PollOptions struct {
@@ -97,7 +97,7 @@ func poll(ctx context.Context, client PollingClient, cursor PollCursor, options 
 		if cursor.NextOffset > 0 && now().Sub(cursor.LastHandledAt) >= cursorIdleLimit {
 			cursor = PollCursor{}
 		}
-		batch, err := client.GetUpdates(ctx, &telegrambotapi.GetUpdatesParams{
+		batch, err := client.GetUpdates(ctx, &gotelegrambotapi.GetUpdatesParams{
 			Offset: models.Ptr(cursor.NextOffset), Limit: limit, Timeout: models.Ptr(timeout), AllowedUpdates: allowed,
 		})
 		if err != nil {
@@ -142,10 +142,10 @@ func poll(ctx context.Context, client PollingClient, cursor PollCursor, options 
 func validUpdateID(id int64) bool { return id > 0 && id < math.MaxInt64 }
 
 func pollRetryDelay(err error, limit time.Duration) (time.Duration, bool) {
-	if limit <= 0 || !telegrambotapi.IsRateLimited(err) {
+	if limit <= 0 || !gotelegrambotapi.IsRateLimited(err) {
 		return 0, false
 	}
-	delay, ok := telegrambotapi.RetryAfter(err)
+	delay, ok := gotelegrambotapi.RetryAfter(err)
 	return delay, ok && delay <= limit
 }
 

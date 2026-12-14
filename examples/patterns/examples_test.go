@@ -3,14 +3,14 @@ package patterns_test
 import (
 	"fmt"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 func Example_messageEntities() {
 	var builder models.EntityBuilder
 	text, entities := builder.Text("\U0001F680 ").Bold("Ready").Build()
-	params := telegrambotapi.SendMessageParams{
+	params := gotelegrambotapi.SendMessageParams{
 		Text:     text,
 		Entities: &entities,
 		// Pass Entities instead of ParseMode to avoid markup escaping.
@@ -24,11 +24,11 @@ func Example_messageEntities() {
 
 func Example_rateLimit() {
 	// Simulate a Telegram error, possibly wrapped by the application.
-	err := fmt.Errorf("send notification: %w", &telegrambotapi.APIError{
+	err := fmt.Errorf("send notification: %w", &gotelegrambotapi.APIError{
 		ErrorCode:  429,
-		Parameters: telegrambotapi.ResponseParameters{RetryAfter: 3},
+		Parameters: gotelegrambotapi.ResponseParameters{RetryAfter: 3},
 	})
-	if delay, ok := telegrambotapi.RetryAfter(err); ok {
+	if delay, ok := gotelegrambotapi.RetryAfter(err); ok {
 		fmt.Println("Retry no sooner than", delay)
 	}
 	// The SDK does not retry the send. Avoid blind retries on transport

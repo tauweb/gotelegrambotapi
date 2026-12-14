@@ -1,6 +1,6 @@
 package keyboard
 
-import "github.com/tauweb/telegrambotapi/models"
+import "github.com/tauweb/gotelegrambotapi/models"
 
 // Reply builds a custom reply keyboard from nonempty rows.
 // To remove a keyboard, use RemoveReply instead of an empty grid.

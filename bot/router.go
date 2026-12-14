@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/tauweb/telegrambotapi/models"
-	"github.com/tauweb/telegrambotapi/updates"
+	"github.com/tauweb/gotelegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/updates"
 )
 
 // Filter reports whether a route handles an update.

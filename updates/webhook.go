@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"regexp"
 
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 const webhookSecretHeader = "X-Telegram-Bot-Api-Secret-Token"

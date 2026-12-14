@@ -3,7 +3,7 @@ package bot
 import (
 	"strings"
 
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 // CallbackPrefix matches prefix followed by ":" and a nonempty payload.

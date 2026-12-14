@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	api "github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/keyboard"
-	"github.com/tauweb/telegrambotapi/models"
+	api "github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/keyboard"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 func TestInlineSendMessage(t *testing.T) {

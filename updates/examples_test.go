@@ -4,13 +4,13 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/models"
-	"github.com/tauweb/telegrambotapi/updates"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/updates"
 )
 
 func ExamplePoll() {
-	run := func(ctx context.Context, bot *telegrambotapi.Client, nextOffset int64) (int64, error) {
+	run := func(ctx context.Context, bot *gotelegrambotapi.Client, nextOffset int64) (int64, error) {
 		return updates.Poll(ctx, bot, nextOffset, updates.PollOptions{
 			AllowedUpdates: models.Ptr([]string{"message"}),
 		}, func(ctx context.Context, update *models.Update) error {
@@ -18,7 +18,7 @@ func ExamplePoll() {
 			if msg == nil || msg.Chat == nil || msg.Text == nil {
 				return nil
 			}
-			_, err := bot.SendMessage(ctx, &telegrambotapi.SendMessageParams{
+			_, err := bot.SendMessage(ctx, &gotelegrambotapi.SendMessageParams{
 				ChatID: models.Ptr(models.NumericChatID(msg.Chat.ID)),
 				Text:   *msg.Text,
 			})

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/tauweb/telegrambotapi/updates"
+	"github.com/tauweb/gotelegrambotapi/updates"
 )
 
 func loadCursor(path string) (updates.PollCursor, error) {

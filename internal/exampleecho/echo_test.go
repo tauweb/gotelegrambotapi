@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	api "github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/models"
+	api "github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 type transportFunc func(*http.Request) (*http.Response, error)

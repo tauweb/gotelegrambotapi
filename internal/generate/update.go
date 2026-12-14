@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/tauweb/telegrambotapi/internal/schema"
+	"github.com/tauweb/gotelegrambotapi/internal/schema"
 )
 
 func renderUpdateCodec(out *strings.Builder, fields []schema.Field) {

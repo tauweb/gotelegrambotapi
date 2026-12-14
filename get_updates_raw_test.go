@@ -1,4 +1,4 @@
-package telegrambotapi
+package gotelegrambotapi
 
 import (
 	"context"
@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 func TestGetUpdatesRawPreservesNestedFields(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 func TestRouterFirstMatchAndFallback(t *testing.T) {

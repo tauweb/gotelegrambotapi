@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/models"
-	"github.com/tauweb/telegrambotapi/updates"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/updates"
 )
 
-type pollingClient func(*telegrambotapi.GetUpdatesParams) ([]*models.Update, error)
+type pollingClient func(*gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error)
 
-func (c pollingClient) GetUpdates(_ context.Context, params *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+func (c pollingClient) GetUpdates(_ context.Context, params *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
 	return c(params)
 }
 
@@ -27,7 +27,7 @@ func TestPollingCursorResumesFromFile(t *testing.T) {
 			t.Fatalf("load cursor: %+v, %v; want offset %d", cursor, err, first)
 		}
 		ctx, cancel := context.WithCancel(context.Background())
-		client := pollingClient(func(params *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+		client := pollingClient(func(params *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
 			if *params.Offset != first {
 				t.Fatalf("getUpdates offset = %d, want %d", *params.Offset, first)
 			}

@@ -1,6 +1,6 @@
 # First public preview
 
-Proposed module and repository: `github.com/tauweb/telegrambotapi`.
+Proposed module and repository: `github.com/tauweb/gotelegrambotapi`.
 Proposed version: `v0.1.0`. Keep the current module path if the repository
 uses that name. Confirm repository ownership and the license before publishing;
 MIT is a proposal, not a license grant.

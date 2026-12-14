@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/tauweb/telegrambotapi/internal/schema"
+	"github.com/tauweb/gotelegrambotapi/internal/schema"
 )
 
 func renderShapeUnion(out *strings.Builder, union schema.Definition, all map[string]schema.Definition) error {

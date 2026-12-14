@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/tauweb/telegrambotapi/internal/schema"
+	"github.com/tauweb/gotelegrambotapi/internal/schema"
 )
 
 // Only unions whose dispatch rules have been reviewed use generated wrappers.

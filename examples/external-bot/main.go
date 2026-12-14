@@ -9,15 +9,15 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/bot"
-	"github.com/tauweb/telegrambotapi/keyboard"
-	"github.com/tauweb/telegrambotapi/models"
-	"github.com/tauweb/telegrambotapi/updates"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/bot"
+	"github.com/tauweb/gotelegrambotapi/keyboard"
+	"github.com/tauweb/gotelegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/updates"
 )
 
 func main() {
-	client, err := telegrambotapi.New(telegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
+	client, err := gotelegrambotapi.New(gotelegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -37,7 +37,7 @@ func main() {
 				markup := models.NewReplyMarkup(keyboard.Inline(
 					keyboard.Row(keyboard.Callback("Say hello", callback)),
 				))
-				_, err := client.SendMessage(ctx, &telegrambotapi.SendMessageParams{
+				_, err := client.SendMessage(ctx, &gotelegrambotapi.SendMessageParams{
 					ChatID:      models.Ptr(models.NumericChatID(update.Message.Chat.ID)),
 					Text:        "Welcome!",
 					ReplyMarkup: &markup,
@@ -61,7 +61,7 @@ func main() {
 				green := keyboard.Callback(colors["green"], "colors:green")
 				green.Style = models.Ptr(models.ButtonStyleSuccess)
 				markup := models.NewReplyMarkup(keyboard.Inline(keyboard.Row(red, blue, green)))
-				_, err := client.SendMessage(ctx, &telegrambotapi.SendMessageParams{
+				_, err := client.SendMessage(ctx, &gotelegrambotapi.SendMessageParams{
 					ChatID:      models.Ptr(models.NumericChatID(update.Message.Chat.ID)),
 					Text:        "Choose a color:",
 					ReplyMarkup: &markup,

@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 func main() {
@@ -21,13 +21,13 @@ func main() {
 	if err != nil {
 		log.Fatalf("invalid numeric chat ID: %v", err)
 	}
-	client, err := telegrambotapi.New(telegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
+	client, err := gotelegrambotapi.New(gotelegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
 	if err != nil {
 		log.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	msg, err := client.SendPoll(ctx, &telegrambotapi.SendPollParams{
+	msg, err := client.SendPoll(ctx, &gotelegrambotapi.SendPollParams{
 		ChatID:      models.NumericChatID(id),
 		Question:    "Which example should we try next?",
 		Options:     []*models.InputPollOption{{Text: "Inline buttons"}, {Text: "Media albums"}},

@@ -1,4 +1,4 @@
-package telegrambotapi
+package gotelegrambotapi
 
 import (
 	"bytes"

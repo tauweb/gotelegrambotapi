@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/tauweb/telegrambotapi/keyboard"
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/keyboard"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 func renderTasks(tasks []task) (string, *models.InlineKeyboardMarkup) {

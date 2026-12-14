@@ -8,7 +8,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/tauweb/telegrambotapi/internal/inventory"
+	"github.com/tauweb/gotelegrambotapi/internal/inventory"
 )
 
 func main() {

@@ -1,4 +1,4 @@
-package telegrambotapi
+package gotelegrambotapi
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 func TestGeneratedInlineQueryPreservesOptionalZeroValues(t *testing.T) {

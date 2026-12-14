@@ -1,10 +1,10 @@
-package telegrambotapi
+package gotelegrambotapi
 
 import (
 	"context"
 	"errors"
 
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 // ErrCallbackMessageUnavailable means a callback has no accessible edit target.

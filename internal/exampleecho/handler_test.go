@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	telegram "github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/models"
+	telegram "github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 type menuAPI struct {

@@ -9,9 +9,9 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/internal/exampleecho"
-	"github.com/tauweb/telegrambotapi/updates"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/internal/exampleecho"
+	"github.com/tauweb/gotelegrambotapi/updates"
 )
 
 func main() {
@@ -23,7 +23,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("load polling cursor: %v", err)
 	}
-	client, err := telegrambotapi.New(telegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
+	client, err := gotelegrambotapi.New(gotelegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
 	if err != nil {
 		log.Fatal(err)
 	}

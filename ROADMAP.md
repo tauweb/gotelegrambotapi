@@ -1,7 +1,7 @@
 # TGKit roadmap
 
 This plan adapts the TGKit proposal to the existing Go module. It is not a
-rewrite plan. The working module path is `github.com/tauweb/telegrambotapi`;
+rewrite plan. The working module path is `github.com/tauweb/gotelegrambotapi`;
 decide whether to publish it under that name or rename it to TGKit before
 the first public tag. Do not migrate BotBender until the SDK is ready and the
 integration is explicitly approved.

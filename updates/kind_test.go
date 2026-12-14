@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/tauweb/telegrambotapi"
+	"github.com/tauweb/gotelegrambotapi"
 )
 
 func TestAllowPreservesFilterSemantics(t *testing.T) {
@@ -16,7 +16,7 @@ func TestAllowPreservesFilterSemantics(t *testing.T) {
 		{Allow(), `{"allowed_updates":[]}`},
 		{Allow(Message, CallbackQuery), `{"allowed_updates":["message","callback_query"]}`},
 	} {
-		got, err := json.Marshal(telegrambotapi.GetUpdatesParams{AllowedUpdates: tt.filter})
+		got, err := json.Marshal(gotelegrambotapi.GetUpdatesParams{AllowedUpdates: tt.filter})
 		if err != nil || string(got) != tt.want {
 			t.Errorf("got %s (%v), want %s", got, err, tt.want)
 		}

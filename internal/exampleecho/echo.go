@@ -7,11 +7,11 @@ import (
 	"log"
 	"time"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/bot"
-	"github.com/tauweb/telegrambotapi/keyboard"
-	"github.com/tauweb/telegrambotapi/models"
-	"github.com/tauweb/telegrambotapi/updates"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/bot"
+	"github.com/tauweb/gotelegrambotapi/keyboard"
+	"github.com/tauweb/gotelegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/updates"
 )
 
 const (
@@ -22,7 +22,7 @@ const (
 
 // API is the subset of the SDK used by the shared demo handler.
 type API interface {
-	SendMessage(context.Context, *telegrambotapi.SendMessageParams) (*models.Message, error)
+	SendMessage(context.Context, *gotelegrambotapi.SendMessageParams) (*models.Message, error)
 	AnswerCallback(context.Context, *models.CallbackQuery, string, bool) error
 	EditCallbackText(context.Context, *models.CallbackQuery, string, *models.InlineKeyboardMarkup) (models.MessageOrTrue, error)
 }
@@ -47,7 +47,7 @@ func Handler(client API) (updates.Handler, error) {
 		bot.Route{Match: hasEchoText, Handle: func(ctx context.Context, update *models.Update) error {
 			msg := update.Message
 			markup := models.NewReplyMarkup(menuKeyboard(false))
-			_, err := client.SendMessage(ctx, &telegrambotapi.SendMessageParams{
+			_, err := client.SendMessage(ctx, &gotelegrambotapi.SendMessageParams{
 				ChatID:      models.Ptr(models.NumericChatID(msg.Chat.ID)),
 				Text:        *msg.Text,
 				ReplyMarkup: &markup,
@@ -79,7 +79,7 @@ func editMenu(ctx context.Context, client API, query *models.CallbackQuery) erro
 		return err
 	}
 	_, err := client.EditCallbackText(ctx, query, text, menuKeyboard(details))
-	if errors.Is(err, telegrambotapi.ErrCallbackMessageUnavailable) {
+	if errors.Is(err, gotelegrambotapi.ErrCallbackMessageUnavailable) {
 		return nil
 	}
 	return err

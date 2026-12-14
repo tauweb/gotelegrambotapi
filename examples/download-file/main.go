@@ -9,7 +9,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/tauweb/telegrambotapi"
+	"github.com/tauweb/gotelegrambotapi"
 )
 
 func main() {
@@ -22,7 +22,7 @@ func run(args []string) error {
 	if len(args) != 2 {
 		return errors.New("usage: download-file FILE_ID OUTPUT_PATH")
 	}
-	client, err := telegrambotapi.New(telegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
+	client, err := gotelegrambotapi.New(gotelegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
 	if err != nil {
 		return err
 	}
@@ -32,7 +32,7 @@ func run(args []string) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	n, err := client.DownloadFile(ctx, args[0], file, telegrambotapi.DownloadOptions{MaxBytes: 20 << 20})
+	n, err := client.DownloadFile(ctx, args[0], file, gotelegrambotapi.DownloadOptions{MaxBytes: 20 << 20})
 	if err := errors.Join(err, file.Close()); err != nil {
 		return errors.Join(err, os.Remove(args[1]))
 	}

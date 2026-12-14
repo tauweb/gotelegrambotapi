@@ -5,7 +5,7 @@ import (
 	"go/token"
 	"strings"
 
-	"github.com/tauweb/telegrambotapi/internal/schema"
+	"github.com/tauweb/gotelegrambotapi/internal/schema"
 )
 
 type goTypes struct {

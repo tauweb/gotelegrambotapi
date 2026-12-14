@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 func main() {
@@ -21,7 +21,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("invalid numeric chat ID: %v", err)
 	}
-	client, err := telegrambotapi.New(telegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
+	client, err := gotelegrambotapi.New(gotelegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -29,8 +29,8 @@ func main() {
 	defer cancel()
 
 	var builder models.EntityBuilder
-	text, entities := builder.Text("\U0001F44B Hello, ").Bold(os.Args[2]).Text("! ").Link("SDK docs", "https://github.com/tauweb/telegrambotapi").Build()
-	msg, err := client.SendMessage(ctx, &telegrambotapi.SendMessageParams{
+	text, entities := builder.Text("\U0001F44B Hello, ").Bold(os.Args[2]).Text("! ").Link("SDK docs", "https://github.com/tauweb/gotelegrambotapi").Build()
+	msg, err := client.SendMessage(ctx, &gotelegrambotapi.SendMessageParams{
 		ChatID:   models.Ptr(models.NumericChatID(id)),
 		Text:     text,
 		Entities: &entities,

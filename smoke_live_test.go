@@ -1,6 +1,6 @@
 //go:build telegram_live
 
-package telegrambotapi
+package gotelegrambotapi
 
 import (
 	"bytes"
@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 // TestTelegramSmoke checks read-only methods with a dedicated test bot.

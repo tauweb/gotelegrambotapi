@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 func main() {
@@ -29,7 +29,7 @@ func run(args []string) error {
 	if err != nil {
 		return fmt.Errorf("parse numeric chat ID: %w", err)
 	}
-	client, err := telegrambotapi.New(telegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
+	client, err := gotelegrambotapi.New(gotelegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
 	if err != nil {
 		return err
 	}
@@ -41,16 +41,16 @@ func run(args []string) error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	messages, err := client.SendMediaGroup(ctx, &telegrambotapi.SendMediaGroupParams{
+	messages, err := client.SendMediaGroup(ctx, &gotelegrambotapi.SendMediaGroupParams{
 		ChatID: models.NumericChatID(chatID),
 		Media: []models.MediaGroupItem{
 			models.NewMediaGroupItem(&models.InputMediaPhoto{Media: "attach://local_photo"}),
 			models.NewMediaGroupItem(&models.InputMediaPhoto{Media: args[2]}),
 		},
-	}, telegrambotapi.Attachment{
+	}, gotelegrambotapi.Attachment{
 		// The name must match the attach:// reference, not the filename.
 		Name: "local_photo",
-		File: telegrambotapi.Upload{
+		File: gotelegrambotapi.Upload{
 			Filename:    filepath.Base(args[1]),
 			ContentType: "image/jpeg",
 			Reader:      file,

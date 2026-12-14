@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/tauweb/telegrambotapi/internal/inventory"
-	"github.com/tauweb/telegrambotapi/internal/schema"
+	"github.com/tauweb/gotelegrambotapi/internal/inventory"
+	"github.com/tauweb/gotelegrambotapi/internal/schema"
 )
 
 type Snapshot struct {
@@ -46,8 +46,8 @@ func Render(snapshot Snapshot, index inventory.Inventory) ([]File, error) {
 	}
 	var modelCode, methodCode strings.Builder
 	modelCode.WriteString(generatedHeader + "package models\n\nimport \"encoding/json\"\n")
-	methodCode.WriteString(generatedHeader + "package telegrambotapi\n\n" +
-		"import (\"context\"; \"github.com/tauweb/telegrambotapi/models\")\n")
+	methodCode.WriteString(generatedHeader + "package gotelegrambotapi\n\n" +
+		"import (\"context\"; \"github.com/tauweb/gotelegrambotapi/models\")\n")
 	fmt.Fprintf(&methodCode, "\n// APIVersion identifies the pinned Telegram Bot API release.\nconst APIVersion = %q\n", snapshot.Version)
 	for _, def := range definitions {
 		var err error

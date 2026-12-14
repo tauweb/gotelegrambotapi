@@ -1,5 +1,5 @@
 // Package telegrambotapi provides a client for the Telegram Bot API.
-package telegrambotapi
+package gotelegrambotapi
 
 import (
 	"bytes"

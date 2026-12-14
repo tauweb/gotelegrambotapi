@@ -9,10 +9,11 @@ pinned schema. Tagged families such as inline results, reactions, members,
 media, and rich blocks have typed variants and preserve unknown variants as
 raw JSON. RichText also accepts strings and nested sequences, while message
 accessibility and inline content use their documented JSON shapes.
-The module path reserves the intended GitHub repository; it is not published yet.
+The module and its root package are named `gotelegrambotapi`. The module path is
+`github.com/tauweb/gotelegrambotapi`.
 
 ```go
-client, err := telegrambotapi.New(telegrambotapi.Config{Token: token})
+client, err := gotelegrambotapi.New(gotelegrambotapi.Config{Token: token})
 if err != nil {
     return err
 }
@@ -25,7 +26,7 @@ fmt.Println(me.Username)
 
 The client uses the standard library, accepts a caller-provided HTTP client
 and supports a custom Bot API base URL. It never follows redirects or
-automatically retries a call. Use `errors.As` with `*telegrambotapi.APIError`
+automatically retries a call. Use `errors.As` with `*gotelegrambotapi.APIError`
 to inspect Telegram's response parameters. `IsRateLimited` recognizes HTTP
 or Bot API 429, and `RetryAfter` returns the wait Telegram supplied, if any.
 `IsMessageNotModified` identifies an unchanged edit; the caller decides
@@ -75,7 +76,7 @@ For common inline buttons, the optional `keyboard` package composes rows
 without requiring a router. It returns the same generated markup type:
 
 ```go
-// Import github.com/tauweb/telegrambotapi/keyboard.
+// Import github.com/tauweb/gotelegrambotapi/keyboard.
 grid := keyboard.Inline(
     keyboard.Row(keyboard.Callback("Next", "page:2")),
     keyboard.Row(keyboard.URL("Docs", "https://example.com")),
@@ -114,7 +115,7 @@ handle := func(ctx context.Context, update *models.Update) error {
     }
 
     chatID := models.NumericChatID(msg.Chat.ID)
-    _, err := client.SendMessage(ctx, &telegrambotapi.SendMessageParams{
+    _, err := client.SendMessage(ctx, &gotelegrambotapi.SendMessageParams{
         ChatID: &chatID,
         Text:   "You wrote: " + *msg.Text,
     })
@@ -154,7 +155,7 @@ To build formatted text without HTML, use an entity builder:
 var builder models.EntityBuilder
 text, entities := builder.Text("Hello, ").Bold("friend").
     Text("! ").Link("Docs", "https://example.com").Build()
-_, err = client.SendMessage(ctx, &telegrambotapi.SendMessageParams{
+_, err = client.SendMessage(ctx, &gotelegrambotapi.SendMessageParams{
     ChatID: &chatID, Text: text, Entities: &entities,
 })
 ```

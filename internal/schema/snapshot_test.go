@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/tauweb/telegrambotapi/internal/inventory"
+	"github.com/tauweb/gotelegrambotapi/internal/inventory"
 )
 
 func TestPinnedSchemaMatchesInventory(t *testing.T) {

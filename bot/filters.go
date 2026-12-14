@@ -3,7 +3,7 @@ package bot
 import (
 	"strings"
 
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 // Command matches a leading bot_command in a new text message. Pass a command

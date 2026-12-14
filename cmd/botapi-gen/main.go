@@ -8,8 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/tauweb/telegrambotapi/internal/generate"
-	"github.com/tauweb/telegrambotapi/internal/inventory"
+	"github.com/tauweb/gotelegrambotapi/internal/generate"
+	"github.com/tauweb/gotelegrambotapi/internal/inventory"
 )
 
 func main() {

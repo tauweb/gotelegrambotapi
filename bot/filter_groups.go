@@ -3,7 +3,7 @@ package bot
 import (
 	"slices"
 
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 // All matches when every filter matches. An empty set matches any update;

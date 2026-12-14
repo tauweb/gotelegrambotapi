@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/tauweb/telegrambotapi/models"
-	"github.com/tauweb/telegrambotapi/updates"
+	"github.com/tauweb/gotelegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/updates"
 )
 
 func TestChainOrder(t *testing.T) {

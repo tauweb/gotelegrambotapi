@@ -1,6 +1,6 @@
 package bot
 
-import "github.com/tauweb/telegrambotapi/updates"
+import "github.com/tauweb/gotelegrambotapi/updates"
 
 // Middleware wraps an update handler. It may return without calling next.
 type Middleware func(next updates.Handler) updates.Handler

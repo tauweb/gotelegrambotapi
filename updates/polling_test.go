@@ -7,19 +7,19 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
-type pollFunc func(context.Context, *telegrambotapi.GetUpdatesParams) ([]*models.Update, error)
+type pollFunc func(context.Context, *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error)
 
-func (f pollFunc) GetUpdates(ctx context.Context, params *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+func (f pollFunc) GetUpdates(ctx context.Context, params *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
 	return f(ctx, params)
 }
 
 func TestPollLeavesFailedUpdateUnacknowledged(t *testing.T) {
 	failed := errors.New("handler failed")
-	client := pollFunc(func(_ context.Context, params *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+	client := pollFunc(func(_ context.Context, params *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
 		if *params.Offset != 4 || *params.Timeout != 30 || params.AllowedUpdates == nil ||
 			*params.AllowedUpdates == nil || len(*params.AllowedUpdates) != 0 {
 			t.Fatalf("unexpected polling parameters: %+v", params)
@@ -41,9 +41,9 @@ func TestPollLeavesFailedUpdateUnacknowledged(t *testing.T) {
 }
 
 func TestPollAdvancesOffsetBeforeNextFetchAndDoesNotRetry(t *testing.T) {
-	limited := &telegrambotapi.APIError{ErrorCode: 429}
+	limited := &gotelegrambotapi.APIError{ErrorCode: 429}
 	var offsets []int64
-	client := pollFunc(func(_ context.Context, params *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+	client := pollFunc(func(_ context.Context, params *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
 		offsets = append(offsets, *params.Offset)
 		if len(offsets) == 1 {
 			return []*models.Update{{UpdateID: 42}}, nil
@@ -64,7 +64,7 @@ func TestPollRetiresOldOffsetAtStartupAndDuringIdle(t *testing.T) {
 		initial := PollCursor{NextOffset: 500, LastHandledAt: now.Add(-resumeAge)}
 		done := errors.New("stop polling")
 		var offsets []int64
-		client := pollFunc(func(_ context.Context, params *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+		client := pollFunc(func(_ context.Context, params *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
 			offsets = append(offsets, *params.Offset)
 			if *params.Offset == 500 {
 				now = now.Add(cursorIdleLimit)
@@ -95,7 +95,7 @@ func TestPollDoesNotAcknowledgeFailedSave(t *testing.T) {
 	persistFailed := errors.New("checkpoint store unavailable")
 	var attempted []int64
 	calls := 0
-	client := pollFunc(func(_ context.Context, p *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+	client := pollFunc(func(_ context.Context, p *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
 		calls++
 		if calls != 1 || *p.Offset != 0 {
 			t.Fatal("poll continued past a failed save")
@@ -123,7 +123,7 @@ func TestPollDoesNotAcknowledgeFailedSave(t *testing.T) {
 func TestPollCancellationAfterFetchDoesNotProcessBatch(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	client := pollFunc(func(context.Context, *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+	client := pollFunc(func(context.Context, *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
 		cancel()
 		return []*models.Update{{UpdateID: 1}}, nil
 	})

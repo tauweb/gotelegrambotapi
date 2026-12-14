@@ -6,19 +6,19 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 func TestPollRetriesRateLimitAtSameOffset(t *testing.T) {
-	rateLimit := &telegrambotapi.APIError{
-		ErrorCode: 429, Parameters: telegrambotapi.ResponseParameters{RetryAfter: 1},
+	rateLimit := &gotelegrambotapi.APIError{
+		ErrorCode: 429, Parameters: gotelegrambotapi.ResponseParameters{RetryAfter: 1},
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	calls := 0
 	start := time.Now()
-	client := pollFunc(func(_ context.Context, params *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+	client := pollFunc(func(_ context.Context, params *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
 		calls++
 		if *params.Offset != 9 {
 			t.Fatalf("getUpdates offset = %d, want 9", *params.Offset)
@@ -50,12 +50,12 @@ func TestPollRateLimitRequiresOptInAndExplicitDelay(t *testing.T) {
 		{429, 0, time.Second},
 		{500, 1, time.Second},
 	} {
-		apiErr := &telegrambotapi.APIError{
-			ErrorCode: tt.code, Parameters: telegrambotapi.ResponseParameters{RetryAfter: tt.retryAfter},
+		apiErr := &gotelegrambotapi.APIError{
+			ErrorCode: tt.code, Parameters: gotelegrambotapi.ResponseParameters{RetryAfter: tt.retryAfter},
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		calls := 0
-		client := pollFunc(func(context.Context, *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+		client := pollFunc(func(context.Context, *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
 			calls++
 			return nil, apiErr
 		})
@@ -73,9 +73,9 @@ func TestPollRateLimitRequiresOptInAndExplicitDelay(t *testing.T) {
 func TestPollRetryWaitIsCanceled(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
-	client := pollFunc(func(context.Context, *telegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
-		return nil, &telegrambotapi.APIError{
-			StatusCode: 429, Parameters: telegrambotapi.ResponseParameters{RetryAfter: 30},
+	client := pollFunc(func(context.Context, *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+		return nil, &gotelegrambotapi.APIError{
+			StatusCode: 429, Parameters: gotelegrambotapi.ResponseParameters{RetryAfter: 30},
 		}
 	})
 	offset, err := Poll(ctx, client, 9, PollOptions{RetryAfterLimit: time.Minute}, func(context.Context, *models.Update) error {

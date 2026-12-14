@@ -13,10 +13,10 @@ import (
 	"syscall"
 	"unicode/utf8"
 
-	"github.com/tauweb/telegrambotapi"
-	"github.com/tauweb/telegrambotapi/bot"
-	"github.com/tauweb/telegrambotapi/models"
-	"github.com/tauweb/telegrambotapi/updates"
+	"github.com/tauweb/gotelegrambotapi"
+	"github.com/tauweb/gotelegrambotapi/bot"
+	"github.com/tauweb/gotelegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/updates"
 )
 
 type task struct {
@@ -26,7 +26,7 @@ type task struct {
 }
 
 type todoBot struct {
-	client *telegrambotapi.Client
+	client *gotelegrambotapi.Client
 	path   string
 	tasks  map[int64][]task
 }
@@ -38,7 +38,7 @@ func main() {
 }
 
 func run() error {
-	client, err := telegrambotapi.New(telegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
+	client, err := gotelegrambotapi.New(gotelegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
 	if err != nil {
 		return err
 	}
@@ -98,7 +98,7 @@ func (b *todoBot) command(ctx context.Context, update *models.Update) error {
 	}
 	text, buttons := renderTasks(tasks)
 	markup := models.NewReplyMarkup(buttons)
-	_, err := b.client.SendMessage(ctx, &telegrambotapi.SendMessageParams{
+	_, err := b.client.SendMessage(ctx, &gotelegrambotapi.SendMessageParams{
 		ChatID: &chatID, Text: text, ReplyMarkup: &markup,
 	})
 	return err
@@ -130,7 +130,7 @@ func (b *todoBot) callback(ctx context.Context, update *models.Update) error {
 	}
 	text, buttons := renderTasks(tasks)
 	_, err := b.client.EditCallbackText(ctx, q, text, buttons)
-	if telegrambotapi.IsMessageNotModified(err) {
+	if gotelegrambotapi.IsMessageNotModified(err) {
 		return nil
 	}
 	return err

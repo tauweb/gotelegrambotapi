@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 func TestCallbackPrefixAndArgs(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 func TestInlineQueryResultSelectsCachedAndRemoteVariants(t *testing.T) {

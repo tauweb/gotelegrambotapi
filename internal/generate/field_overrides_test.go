@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tauweb/telegrambotapi/internal/schema"
+	"github.com/tauweb/gotelegrambotapi/internal/schema"
 )
 
 func TestFieldOverridesRejectMissingAndChangedFields(t *testing.T) {

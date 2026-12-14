@@ -1,10 +1,10 @@
-package telegrambotapi
+package gotelegrambotapi
 
 import (
 	"context"
 	"errors"
 
-	"github.com/tauweb/telegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 // SendText sends plain text to a numeric chat ID or a chat username.
