@@ -28,10 +28,10 @@ func TestCommand(t *testing.T) {
 }
 
 func TestParseCommand(t *testing.T) {
-	text := "/ban@ExampleBot\t10m причина 😀 "
+	text := "/ban@ExampleBot\t10m reason 😀 "
 	entities := []*models.MessageEntity{{Type: models.MessageEntityBotCommand, Length: 15}}
 	msg := &models.Message{Text: &text, Entities: &entities}
-	want := ParsedCommand{Name: "ban", Username: "ExampleBot", Args: "10m причина 😀"}
+	want := ParsedCommand{Name: "ban", Username: "ExampleBot", Args: "10m reason 😀"}
 	if got, ok := ParseCommand(msg); !ok || got != want {
 		t.Fatalf("got %+v (%t), want %+v", got, ok, want)
 	}

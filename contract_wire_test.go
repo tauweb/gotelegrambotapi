@@ -64,7 +64,7 @@ func TestTypedDirectUploadUsesMIMEAndDoesNotSendPlaceholder(t *testing.T) {
 			}
 			uploads++
 			data, err := io.ReadAll(part)
-			if err != nil || part.FileName() != "стикер.webp" ||
+			if err != nil || part.FileName() != "sticker-\u00e9.webp" ||
 				part.Header.Get("Content-Type") != "image/webp" || string(data) != "image" {
 				t.Fatalf("incorrect upload part: %v, %q (%v)", part.Header, data, err)
 			}
@@ -77,7 +77,7 @@ func TestTypedDirectUploadUsesMIMEAndDoesNotSendPlaceholder(t *testing.T) {
 	file, err := c.UploadStickerFile(context.Background(), &UploadStickerFileParams{
 		UserID: 7, StickerFormat: models.StickerFormatStatic,
 	}, Attachment{Name: "sticker", File: Upload{
-		Filename: "стикер.webp", ContentType: "image/webp", Reader: strings.NewReader("image"),
+		Filename: "sticker-\u00e9.webp", ContentType: "image/webp", Reader: strings.NewReader("image"),
 	}})
 	if err != nil || file == nil || file.FileID != "ready" {
 		t.Fatalf("unexpected upload response: %+v (%v)", file, err)

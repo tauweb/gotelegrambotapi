@@ -1,5 +1,7 @@
 # Telegram Bot API for Go
 
+Licensed under the [MIT License](LICENSE).
+
 An independent Go 1.23+ client for the [Telegram Bot API](https://core.telegram.org/bots/api).
 The target for the first full release is Bot API 10.5. JSON and streaming
 multipart transports are implemented, and Go declarations are generated for the

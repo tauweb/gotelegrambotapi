@@ -13,7 +13,7 @@ func TestEntityTextFrom(t *testing.T) {
 	}{
 		{0, 3, "a😀", true},
 		{1, 2, "😀", true},
-		{3, 1, "я", true},
+		{3, 1, "\u00e9", true},
 		{4, 0, "", true},
 		{2, 1, "", false},
 		{1, 1, "", false},
@@ -23,7 +23,7 @@ func TestEntityTextFrom(t *testing.T) {
 		{math.MaxInt64, 1, "", false},
 	} {
 		entity := MessageEntity{Offset: tt.offset, Length: tt.length}
-		got, ok := entity.TextFrom("a😀я")
+		got, ok := entity.TextFrom("a😀\u00e9")
 		if got != tt.want || ok != tt.ok {
 			t.Errorf("offset %d length %d: got %q, %t; want %q, %t",
 				tt.offset, tt.length, got, ok, tt.want, tt.ok)
@@ -36,11 +36,11 @@ func TestEntityTextFrom(t *testing.T) {
 
 func TestEntityBuilder(t *testing.T) {
 	var builder EntityBuilder
-	text, spans := builder.Text("😀 ").Bold("мир").Italic("").Link("link", "https://example.com").Build()
-	if text != "😀 мирlink" || len(spans) != 2 || spans[0].Offset != 3 || spans[1].Offset != 6 {
+	text, spans := builder.Text("😀 ").Bold("tag").Italic("").Link("link", "https://example.com").Build()
+	if text != "😀 taglink" || len(spans) != 2 || spans[0].Offset != 3 || spans[1].Offset != 6 {
 		t.Fatalf("unexpected text or spans: %q %+v", text, spans)
 	}
-	if got, ok := spans[0].TextFrom(text); !ok || got != "мир" {
+	if got, ok := spans[0].TextFrom(text); !ok || got != "tag" {
 		t.Fatalf("unexpected bold span %q (%t)", got, ok)
 	}
 	*spans[1].URL = "changed"

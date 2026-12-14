@@ -26,9 +26,9 @@ func main() {
 
 	const callback = "welcome:hello"
 	colors := map[string]string{
-		"red":   "Красная",
-		"blue":  "Синяя",
-		"green": "Зелёная",
+		"red":   "Red",
+		"blue":  "Blue",
+		"green": "Green",
 	}
 	router, err := bot.NewRouter(
 		bot.Route{
@@ -63,7 +63,7 @@ func main() {
 				markup := models.NewReplyMarkup(keyboard.Inline(keyboard.Row(red, blue, green)))
 				_, err := client.SendMessage(ctx, &telegrambotapi.SendMessageParams{
 					ChatID:      models.Ptr(models.NumericChatID(update.Message.Chat.ID)),
-					Text:        "Выбери цвет:",
+					Text:        "Choose a color:",
 					ReplyMarkup: &markup,
 				})
 				return err
@@ -76,10 +76,10 @@ func main() {
 				args, ok := bot.CallbackArgs(query, "colors")
 				if ok && len(args) == 1 {
 					if color, exists := colors[args[0]]; exists {
-						return client.AnswerCallback(ctx, query, "Выбрано: "+color, false)
+						return client.AnswerCallback(ctx, query, "Selected: "+color, false)
 					}
 				}
-				return client.AnswerCallback(ctx, query, "Неизвестный цвет.", false)
+				return client.AnswerCallback(ctx, query, "Unknown color.", false)
 			},
 		},
 	)
