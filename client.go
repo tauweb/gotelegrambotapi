@@ -33,6 +33,10 @@ type Config struct {
 	// HTTPClient is optional. Its transport and timeout are reused, but the
 	// bot token is never forwarded through an HTTP redirect.
 	HTTPClient *http.Client
+	// MaxResponseBytes caps JSON response bodies. Zero leaves them unlimited.
+	MaxResponseBytes int64
+	// Breaker optionally gates Bot API calls. Use one per failure domain.
+	Breaker *CircuitBreaker
 	// Hooks run synchronously and must support concurrent API calls.
 	BeforeRequest func(method string)
 	AfterRequest  func(RequestEvent)
@@ -47,17 +51,22 @@ type RequestEvent struct {
 
 // Client is safe for concurrent calls after construction. It never retries.
 type Client struct {
-	endpoint url.URL
-	botPath  string
-	filePath string
-	http     *http.Client
-	redact   *strings.Replacer
-	before   func(string)
-	after    func(RequestEvent)
+	endpoint         url.URL
+	botPath          string
+	filePath         string
+	http             *http.Client
+	redact           *strings.Replacer
+	before           func(string)
+	after            func(RequestEvent)
+	maxResponseBytes int64
+	breaker          *CircuitBreaker
 }
 
 // New validates configuration without making a network request.
 func New(config Config) (*Client, error) {
+	if config.MaxResponseBytes < 0 {
+		return nil, errors.New("telegrambotapi: negative response limit")
+	}
 	if !tokenPattern.MatchString(config.Token) {
 		return nil, errors.New("telegrambotapi: invalid bot token format")
 	}
@@ -78,11 +87,13 @@ func New(config Config) (*Client, error) {
 	httpClient.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	prefix := strings.TrimRight(endpoint.Path, "/")
 	return &Client{
-		endpoint: *endpoint,
-		botPath:  prefix + "/bot" + config.Token + "/",
-		filePath: prefix + "/file/bot" + config.Token + "/",
-		http:     &httpClient,
-		before:   config.BeforeRequest, after: config.AfterRequest,
+		endpoint:         *endpoint,
+		botPath:          prefix + "/bot" + config.Token + "/",
+		filePath:         prefix + "/file/bot" + config.Token + "/",
+		http:             &httpClient,
+		maxResponseBytes: config.MaxResponseBytes,
+		breaker:          config.Breaker,
+		before:           config.BeforeRequest, after: config.AfterRequest,
 		redact: strings.NewReplacer(config.Token, "[redacted]",
 			url.QueryEscape(config.Token), "[redacted]",
 			strings.ReplaceAll(config.Token, ":", "%3a"), "[redacted]"),
@@ -118,10 +129,17 @@ func (c *Client) request(ctx context.Context, method, contentType string, body i
 	}
 	req.Header.Set("Content-Type", contentType)
 	req.Header.Set("Accept", "application/json")
+	event := RequestEvent{Method: method}
+	if c.breaker != nil {
+		generation, ok := c.breaker.admit()
+		if !ok {
+			return ErrCircuitOpen
+		}
+		defer func() { c.breaker.finish(generation, ctx.Err(), event.StatusCode, failure) }()
+	}
 	if c.before != nil {
 		c.before(method)
 	}
-	event := RequestEvent{Method: method}
 	if c.after != nil {
 		start := time.Now()
 		defer func() {
@@ -140,5 +158,11 @@ func (c *Client) request(ctx context.Context, method, contentType string, body i
 	}
 	defer res.Body.Close()
 	event.StatusCode = res.StatusCode
+	if c.maxResponseBytes > 0 {
+		if res.ContentLength > c.maxResponseBytes {
+			return ErrResponseTooLarge
+		}
+		res.Body = http.MaxBytesReader(nil, res.Body, c.maxResponseBytes)
+	}
 	return c.decodeResponse(ctx, method, res, result)
 }

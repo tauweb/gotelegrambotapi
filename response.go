@@ -43,6 +43,10 @@ func (c *Client) decodeResponse(ctx context.Context, method string, response *ht
 		return &ProtocolError{Method: method, StatusCode: response.StatusCode, Reason: reason}
 	}
 	decodeError := func(err error) error {
+		var limit *http.MaxBytesError
+		if errors.As(err, &limit) {
+			return ErrResponseTooLarge
+		}
 		if failure := transportError(ctx, method, err); failure.cause != nil {
 			return failure
 		}

@@ -99,7 +99,60 @@ wrap it with `models.NewReplyMarkup` as above. To remove the keyboard, wrap
 `keyboard.RemoveReply()` instead. A text button sends a regular message,
 not a callback query.
 
+## Resource limits and outages
+
+Set Config.MaxResponseBytes to cap each JSON response, including multipart
+API results. Zero keeps the unlimited default. Check errors.Is with
+ErrResponseTooLarge. File downloads keep their separate DownloadOptions.
+An oversized response can follow a successful send. Retrying may duplicate it.
+
+Pass the result of NewCircuitBreaker(5, 30*time.Second) to Config.Breaker
+to open the circuit after five consecutive transport or HTTP 5xx failures.
+Caller cancellation is ignored. Other HTTP responses reset the counter.
+During cooldown calls return ErrCircuitOpen before network I/O. One request
+probes recovery after cooldown. No request is replayed automatically.
+Use separate clients if polling should continue during send outages.
+Poll returns ErrCircuitOpen wrapped in its fetch error.
+
+### Priority sends
+
+The optional outbox package runs a single worker. Capacity bounds pending
+jobs in addition to one active job. Higher numbers take priority among
+pending jobs. Equal priorities run FIFO. The active job is never preempted.
+
+```go
+queue, err := outbox.New(100, 100*time.Millisecond)
+if err != nil { return err }
+defer queue.Shutdown(context.Background())
+result, err := queue.Submit(ctx, 10, func(ctx context.Context) error {
+    _, err := client.SendText(ctx, chatID, "Ready")
+    return err
+})
+if err != nil { return err } // Includes ErrFull and ErrClosed.
+return <-result
+```
+
+Share the queue across producers. Keep job contexts alive until completion.
+Shutdown closes admission and drains accepted jobs. Its deadline only limits
+the wait. Cancel job contexts to interrupt pending work. Jobs live in memory.
+Wait for the result before acknowledging an update that requires delivery.
+
 ## Receiving updates
+
+### Record and replay
+
+Use `updates.Record(writer, router.Handle)` to write decoded updates as JSON
+lines before dispatch. A write error stops dispatch. Recordings may contain
+personal data, payment information and repeated deliveries. Use a private
+writer and define retention. The caller owns flushing and closing.
+
+Use `updates.Replay(ctx, reader, 0, offlineHandler)` with a mock client.
+Replay runs handlers in file order and stops on the first error. The default
+line buffer limit is 2 MiB including the newline. Re-encoding typed models
+may omit unrecognized nested fields. Replay does not simulate timing.
+
+Run `go test -run '^$' -bench BenchmarkUpdate -benchmem .` to measure JSON
+encoding, decoding and a single command route without network or storage I/O.
 
 ### Optional production settings
 

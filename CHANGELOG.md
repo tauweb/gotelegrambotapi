@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Optional circuit breaker and JSON response size limit.
+- Bounded priority outbox with send spacing, per-job results and shutdown.
+- JSON Lines recording and replay for updates, plus update benchmarks.
+
 - bot.Conversation adds per-session dialog steps, cancellation, restart and
   fallback routing over fsm.Store.
 
