@@ -32,6 +32,14 @@ func (c *Context) Reply(text string) error {
 	return err
 }
 
+// LanguageCode returns the sender's Telegram language tag or an empty string.
+func (c *Context) LanguageCode() string {
+	if user := sender(c.Update); user != nil && user.LanguageCode != nil {
+		return *user.LanguageCode
+	}
+	return ""
+}
+
 // Edit edits the message associated with a callback.
 func (c *Context) Edit(text string) error {
 	_, err := c.Client.EditCallbackText(c.Context, c.Update.CallbackQuery, text, nil)

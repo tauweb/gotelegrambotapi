@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Optional i18n catalogs with language fallback, JSON loading, plain-text
+  templates and bot.Context.LanguageCode.
+
 - Plain-text poll and quiz builder with local validation and multiple correct answers.
 
 - Membership and admin permission checks with optional route middleware.

@@ -313,6 +313,35 @@ Use concurrency-safe handlers and wrap them in Recover for panic handling.
 - `botmock.New` accepts a function returning HTTP status and Telegram JSON.
   See [optional_test.go](optional_test.go) for an offline example.
 
+### Localized replies
+
+Compile a trusted translation catalog once at startup. Share it across handlers.
+
+```go
+catalog, err := i18n.New("en", i18n.Messages{
+    "en": {"hello": "Hello, {{.Name}}!"},
+    "ru": {"hello": "Привет, {{.Name}}!"},
+})
+if err != nil { return err }
+welcome := bot.Bind(client, func(c *bot.Context) error {
+    msg := c.Update.Message
+    if msg == nil || msg.From == nil { return nil }
+    text, err := catalog.Text(c.LanguageCode(), "hello", map[string]string{
+        "Name": msg.From.FirstName,
+    })
+    if err != nil { return err }
+    return c.Reply(text)
+})
+```
+
+Use `i18n.Load("en", reader)` for a JSON object with the same language/key
+structure. Pass nil as template data for static messages. Lookup tries the
+requested tag, successively shorter tags and the configured default for each
+key. Tags ignore case and accept underscores. Missing keys return an error
+wrapping i18n.ErrMissing. Callback handlers use the pressing user's language.
+Templates use Go text/template and produce plain text. Do not interpret
+untrusted values as HTML or Markdown.
+
 ### Channel membership and administrator permissions
 
 Use a fixed target chat for a subscription gate. Telegram only guarantees
