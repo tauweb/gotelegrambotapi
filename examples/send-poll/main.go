@@ -11,6 +11,7 @@ import (
 
 	"github.com/tauweb/gotelegrambotapi"
 	"github.com/tauweb/gotelegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/poll"
 )
 
 func main() {
@@ -27,12 +28,12 @@ func main() {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	msg, err := client.SendPoll(ctx, &gotelegrambotapi.SendPollParams{
-		ChatID:      models.NumericChatID(id),
-		Question:    "Which example should we try next?",
-		Options:     []*models.InputPollOption{{Text: "Inline buttons"}, {Text: "Media albums"}},
-		IsAnonymous: models.Ptr(true),
-	})
+	params, err := poll.New("Which example should we try next?", "Inline buttons", "Media albums").
+		Anonymous(true).Build(models.NumericChatID(id))
+	if err != nil {
+		log.Fatal(err)
+	}
+	msg, err := client.SendPoll(ctx, params)
 	if err != nil {
 		log.Fatal(err)
 	}

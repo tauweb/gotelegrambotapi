@@ -99,6 +99,26 @@ wrap it with `models.NewReplyMarkup` as above. To remove the keyboard, wrap
 `keyboard.RemoveReply()` instead. A text button sends a regular message,
 not a callback query.
 
+## Polls and quizzes
+
+The optional `poll` package validates plain-text questions and options.
+Build creates independent parameters without sending a request.
+
+```go
+params, err := poll.New("Which numbers are prime?", "2", "4", "7").
+    Quiz(0, 2).Explanation("4 is divisible by 2.").
+    Anonymous(true).Shuffle(true).OpenFor(time.Minute).
+    Build(models.NumericChatID(chatID))
+if err != nil { return err }
+_, err = client.SendPoll(ctx, params)
+return err
+```
+
+Correct indexes start at zero in the original option order. Multiple correct
+answers enable multiple selection. For a regular poll omit Quiz and Explanation.
+Use Multiple(true) to allow multiple votes. Set advanced fields such as media
+or topic IDs on the returned SendPollParams before sending.
+
 ## Resource limits and outages
 
 Set Config.MaxResponseBytes to cap each JSON response, including multipart

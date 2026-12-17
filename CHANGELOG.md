@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Plain-text poll and quiz builder with local validation and multiple correct answers.
+
 - Membership and admin permission checks with optional route middleware.
 
 - Optional circuit breaker and JSON response size limit.
