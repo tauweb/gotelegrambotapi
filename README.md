@@ -240,6 +240,45 @@ Use concurrency-safe handlers and wrap them in Recover for panic handling.
 - `botmock.New` accepts a function returning HTTP status and Telegram JSON.
   See [optional_test.go](optional_test.go) for an offline example.
 
+### Multi-step conversations
+
+Wrap an existing router with a conversation handler. Use a dedicated store
+per bot and conversation. The default key includes chat, sender and topic.
+New messages and callbacks attached to accessible messages can advance a
+session. Other updates go to the router. Override Key for custom routing.
+
+```go
+flow := bot.Conversation{
+    Store: new(fsm.Memory),
+    Start: bot.Command("register", username),
+    Cancel: bot.Command("cancel", username),
+    Begin: func(ctx context.Context, u *models.Update) (string, error) {
+        _, err := client.ReplyText(ctx, u.Message, "What is your name?")
+        return "name", err
+    },
+    Steps: map[string]bot.Step{
+        "name": func(ctx context.Context, u *models.Update) (string, error) {
+            if u.Message == nil || u.Message.Text == nil {
+                return "name", nil
+            }
+            _, err := client.ReplyText(ctx, u.Message, "Hello, "+*u.Message.Text)
+            return "", err
+        },
+    },
+}
+handle, err := flow.Handler(router.Handle)
+if err != nil { return err }
+_, err = updates.Poll(ctx, client, 0, updates.PollOptions{}, handle)
+return err
+```
+
+Return the current step to wait for more input or an empty name to finish.
+Start restarts an active session. OnCancel optionally runs before clearing it.
+Errors leave the previous step intact. Use fsm.Open for restart recovery.
+Only the step name is persisted. Store application data separately and make
+side effects idempotent. Share one handler across requests. Concurrent calls
+for a key are serialized without guaranteeing webhook arrival order.
+
 ### Read a message and reply to its chat
 
 This example uses an existing `client` from the setup above and a

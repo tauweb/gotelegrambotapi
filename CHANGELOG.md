@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- bot.Conversation adds per-session dialog steps, cancellation, restart and
+  fallback routing over fsm.Store.
+
 - CommandMenu builds command routes and Telegram menu parameters together.
 - Generic keyboard pagination renders only visible items.
 - The format package escapes HTML and MarkdownV2 text, code and link destinations.
