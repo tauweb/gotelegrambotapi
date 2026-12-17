@@ -31,7 +31,7 @@ func main() {
 	var builder models.EntityBuilder
 	text, entities := builder.Text("\U0001F44B Hello, ").Bold(os.Args[2]).Text("! ").Link("SDK docs", "https://github.com/tauweb/gotelegrambotapi").Build()
 	msg, err := client.SendMessage(ctx, &gotelegrambotapi.SendMessageParams{
-		ChatID:   models.Ptr(models.NumericChatID(id)),
+		ChatID:   models.NumericChatIDPtr(id),
 		Text:     text,
 		Entities: &entities,
 	})

@@ -101,6 +101,54 @@ not a callback query.
 
 ## Receiving updates
 
+### Optional production settings
+
+Use `PollOptions.MaxRetries` to retry consecutive transport failures and
+HTTP 502–504 with jittered exponential delays from 500 ms up to 16 s.
+This includes persistent transport errors. A successful fetch resets the
+counter. Positive MaxRetries also caps retries enabled by RetryAfterLimit.
+OnRetry receives the attempt (starting at 1) and delay. Sends never retry.
+
+Config.BeforeRequest and AfterRequest observe JSON and multipart API calls,
+excluding file downloads themselves. Hooks run inline and must be safe for
+concurrent calls. RequestEvent contains no URL, payload or error text.
+
+WebhookOptions.RequireJSON checks the media type. HandlerTimeout sets a
+cooperative context deadline. Return an error on cancellation to request
+redelivery. OnError receives decode and handler errors, which may contain
+sensitive data. For queue delivery, commit the update to durable storage
+before returning nil and deduplicate by bot and update ID.
+
+Use `bot.Chain(router.Handle, bot.Recover, bot.WithUpdate)` for panic
+recovery and context access. FromUser matches message senders and callback
+authors. CallbackInt64 parses one signed argument without authorizing it.
+
+EditText, Delete and AnswerCallbackText cover simple actions. SendPhotoUpload
+and SendDocumentUpload take an Upload with Filename and Reader.
+Compare snapshots with `go run ./cmd/botapi-schema diff old.json new.json`.
+The report ignores source hashes and field order. Review Go signatures separately.
+
+### Optional bot tools
+
+- `fsm.Memory` stores one step per chat/user/thread key. Call
+  `Transition(key, "", "name")` to start, check its boolean result and
+  transition to the empty string to finish. Restarting clears all sessions.
+- Share a `ratelimit.Limiter{Interval: 100 * time.Millisecond}` and call
+  `Wait(ctx)` before each send. Stop on error. The interval is application policy.
+- Chain `bot.Logging(logger)`, `bot.Recover` and `bot.Authorize(bot.FromUser(id))`
+  in that order. Denied updates are acknowledged. Use `bot.Serve(ctx, server,
+  timeout)` for plain HTTP behind a TLS proxy. Cancellation drains requests.
+  Polling already stops via its context.
+- `keyboard.Page(rows, 0, 5, "page")` displays five rows. Read the next index
+  with `bot.CallbackInt64(query, "page")` and validate it against the user's data.
+- `deeplink.Start` and `StartGroup` accept a username and a 1–64 character
+  payload. Treat the received payload as untrusted.
+- Verify raw Telegram Mini App initData on the server using
+  `miniapp.Validate(raw, token, 5*time.Minute)`. Check the error before using
+  returned fields. Enforce authorization and replay protection separately.
+- `botmock.New` accepts a function returning HTTP status and Telegram JSON.
+  See [optional_test.go](optional_test.go) for an offline example.
+
 ### Read a message and reply to its chat
 
 This example uses an existing `client` from the setup above and a

@@ -49,7 +49,7 @@ func InChat(kind models.ChatType) Filter {
 	}
 }
 
-func messageChat(update *models.Update) *models.Chat {
+func sourceMessage(update *models.Update) *models.Message {
 	if update == nil {
 		return nil
 	}
@@ -59,8 +59,18 @@ func messageChat(update *models.Update) *models.Chat {
 		update.GuestMessage,
 	} {
 		if msg != nil {
-			return msg.Chat
+			return msg
 		}
+	}
+	return nil
+}
+
+func messageChat(update *models.Update) *models.Chat {
+	if update == nil {
+		return nil
+	}
+	if msg := sourceMessage(update); msg != nil {
+		return msg.Chat
 	}
 	if cb := update.CallbackQuery; cb != nil && cb.Message != nil {
 		switch msg := cb.Message.Variant().(type) {

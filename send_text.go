@@ -20,7 +20,7 @@ func (c *Client) ReplyText(ctx context.Context, msg *models.Message, text string
 		return nil, errors.New("telegrambotapi: reply requires a chat and a valid message ID")
 	}
 	params := &SendMessageParams{
-		ChatID:               models.Ptr(models.NumericChatID(msg.Chat.ID)),
+		ChatID:               models.NumericChatIDPtr(msg.Chat.ID),
 		BusinessConnectionID: msg.BusinessConnectionID,
 		Text:                 text,
 		ReplyParameters:      &models.ReplyParameters{MessageID: &msg.MessageID},

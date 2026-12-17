@@ -19,6 +19,10 @@ import (
 
 func main() {
 	log.SetFlags(0)
+	if len(os.Args) == 4 && os.Args[1] == "diff" {
+		diff(os.Args[2], os.Args[3])
+		return
+	}
 	indexFile := flag.String("inventory", "inventory-10.5.json", "pinned inventory JSON")
 	pages := flag.String("pages", "", "root of local documentation files (retaining bots/api/... paths)")
 	overrideFile := flag.String("overrides", "", "optional reviewed overrides JSON")

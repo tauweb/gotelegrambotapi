@@ -38,7 +38,7 @@ func main() {
 					keyboard.Row(keyboard.Callback("Say hello", callback)),
 				))
 				_, err := client.SendMessage(ctx, &gotelegrambotapi.SendMessageParams{
-					ChatID:      models.Ptr(models.NumericChatID(update.Message.Chat.ID)),
+					ChatID:      models.NumericChatIDPtr(update.Message.Chat.ID),
 					Text:        "Welcome!",
 					ReplyMarkup: &markup,
 				})
@@ -62,7 +62,7 @@ func main() {
 				green.Style = models.Ptr(models.ButtonStyleSuccess)
 				markup := models.NewReplyMarkup(keyboard.Inline(keyboard.Row(red, blue, green)))
 				_, err := client.SendMessage(ctx, &gotelegrambotapi.SendMessageParams{
-					ChatID:      models.Ptr(models.NumericChatID(update.Message.Chat.ID)),
+					ChatID:      models.NumericChatIDPtr(update.Message.Chat.ID),
 					Text:        "Choose a color:",
 					ReplyMarkup: &markup,
 				})

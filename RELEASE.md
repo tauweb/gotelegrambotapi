@@ -22,6 +22,17 @@ and edit responses that can return a message or `true`.
 
 ## Dedicated test bot
 
+Before live verification, compare a clean prior SDK directory with this
+checkout. From the SDK root, run
+`go run -C tools/apicheck . /absolute/path/to/old-sdk ../..`.
+The separate tool module uses x/exp/apidiff and exits nonzero on incompatible
+public API changes. Both trees must build on the current platform.
+Run its regression tests with `go test -C tools/apicheck ./...`.
+
+For a bounded fuzz run, use `go test -run '^$' -fuzz '^FuzzMultipart$' -fuzztime=1m .`.
+Repeat for FuzzUnknownVariant, FuzzVariant, FuzzEntity and FuzzResponse.
+Use ./updates for FuzzWebhookUpdate.
+
 Never use a production token or a production chat. Set
 `TELEGRAMBOTAPI_TEST_TOKEN` to a separate bot token. For the file test, also
 set `TELEGRAMBOTAPI_TEST_CHAT_ID` to a numeric test chat where that bot can

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/rand/v2"
 	"slices"
 	"time"
 
@@ -34,6 +35,10 @@ type PollOptions struct {
 	// RetryAfterLimit opts into retrying getUpdates on 429 with a positive
 	// retry_after no longer than this limit. Zero disables retries.
 	RetryAfterLimit time.Duration
+	// MaxRetries enables bounded retries for transport failures and HTTP
+	// 502-504. When positive it also caps consecutive retry_after waits.
+	MaxRetries int
+	OnRetry    func(attempt int, delay time.Duration)
 }
 
 // Poll fetches and handles updates sequentially until the context is canceled
@@ -77,7 +82,7 @@ func poll(ctx context.Context, client PollingClient, cursor PollCursor, options 
 	if client == nil || handle == nil {
 		return cursor, errors.New("telegrambotapi: polling requires a client and handler")
 	}
-	if cursor.NextOffset < 0 || cursor.NextOffset > 0 && cursor.LastHandledAt.IsZero() ||
+	if options.MaxRetries < 0 || cursor.NextOffset < 0 || cursor.NextOffset > 0 && cursor.LastHandledAt.IsZero() ||
 		options.TimeoutSeconds < 0 || options.Limit < 0 || options.Limit > 100 || options.RetryAfterLimit < 0 {
 		return cursor, errors.New("telegrambotapi: invalid polling cursor, limit, timeout, or retry limit")
 	}
@@ -93,6 +98,7 @@ func poll(ctx context.Context, client PollingClient, cursor PollCursor, options 
 	if options.AllowedUpdates != nil {
 		allowed = models.Ptr(append([]string{}, (*options.AllowedUpdates)...))
 	}
+	retries := 0
 	for ctx.Err() == nil {
 		if cursor.NextOffset > 0 && now().Sub(cursor.LastHandledAt) >= cursorIdleLimit {
 			cursor = PollCursor{}
@@ -101,7 +107,19 @@ func poll(ctx context.Context, client PollingClient, cursor PollCursor, options 
 			Offset: models.Ptr(cursor.NextOffset), Limit: limit, Timeout: models.Ptr(timeout), AllowedUpdates: allowed,
 		})
 		if err != nil {
-			if delay, ok := pollRetryDelay(err, options.RetryAfterLimit); ok {
+			if ctx.Err() != nil {
+				return cursor, ctx.Err()
+			}
+			delay, ok := pollRetryDelay(err, options.RetryAfterLimit)
+			if retries < options.MaxRetries && transient(err) && !gotelegrambotapi.IsRateLimited(err) {
+				base := time.Second << min(retries, 4)
+				delay, ok = base/2+rand.N(base/2), true
+			}
+			if ok && (options.MaxRetries == 0 || retries < options.MaxRetries) {
+				retries++
+				if options.OnRetry != nil {
+					options.OnRetry(retries, delay)
+				}
 				if err := waitPollRetry(ctx, delay); err != nil {
 					return cursor, err
 				}
@@ -109,6 +127,7 @@ func poll(ctx context.Context, client PollingClient, cursor PollCursor, options 
 			}
 			return cursor, fmt.Errorf("telegrambotapi: get updates: %w", err)
 		}
+		retries = 0
 		for _, update := range batch {
 			if update == nil || !validUpdateID(update.UpdateID) {
 				return cursor, errors.New("telegrambotapi: invalid update in polling response")
@@ -140,6 +159,22 @@ func poll(ctx context.Context, client PollingClient, cursor PollCursor, options 
 }
 
 func validUpdateID(id int64) bool { return id > 0 && id < math.MaxInt64 }
+
+func transient(err error) bool {
+	var transport *gotelegrambotapi.TransportError
+	var api *gotelegrambotapi.APIError
+	var protocol *gotelegrambotapi.ProtocolError
+	status := 0
+	switch {
+	case errors.As(err, &transport):
+		return !errors.Is(err, context.Canceled)
+	case errors.As(err, &api):
+		status = api.StatusCode
+	case errors.As(err, &protocol):
+		status = protocol.StatusCode
+	}
+	return status >= 502 && status <= 504
+}
 
 func pollRetryDelay(err error, limit time.Duration) (time.Duration, bool) {
 	if limit <= 0 || !gotelegrambotapi.IsRateLimited(err) {

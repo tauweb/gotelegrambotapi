@@ -27,7 +27,12 @@ func renderDiscriminatedUnion(out *strings.Builder, union schema.Definition, all
 	}
 	groups := make(map[string][]schema.Definition)
 	var keys []string
+	seen := make(map[string]bool)
 	for _, ref := range union.Variants {
+		if seen[ref.Name] || ref.Array != 0 || len(ref.Variants) != 0 {
+			return fmt.Errorf("%s: duplicate or unsupported variant %q", union.Name, ref.Name)
+		}
+		seen[ref.Name] = true
 		variant, ok := all[ref.Name]
 		if !ok {
 			return fmt.Errorf("unknown variant %s", ref.Name)

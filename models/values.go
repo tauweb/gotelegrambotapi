@@ -18,6 +18,9 @@ type ChatID struct {
 // NumericChatID constructs a numeric chat identifier.
 func NumericChatID(id int64) ChatID { return ChatID{numeric: id} }
 
+// NumericChatIDPtr constructs a numeric chat identifier for an optional field.
+func NumericChatIDPtr(id int64) *ChatID { return Ptr(NumericChatID(id)) }
+
 // UsernameChatID constructs a public chat identifier such as "@channel".
 func UsernameChatID(username string) ChatID { return ChatID{username: username} }
 

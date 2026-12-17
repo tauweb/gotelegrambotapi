@@ -1,12 +1,15 @@
 package updates
 
 import (
+	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"io"
+	"mime"
 	"net/http"
 	"regexp"
+	"time"
 
 	"github.com/tauweb/gotelegrambotapi/models"
 )
@@ -19,7 +22,11 @@ type WebhookOptions struct {
 	// SecretToken must match the secret passed to setWebhook.
 	SecretToken string
 	// MaxBodyBytes defaults to 2 MiB.
-	MaxBodyBytes int64
+	MaxBodyBytes   int64
+	RequireJSON    bool
+	HandlerTimeout time.Duration
+	// OnError receives decode or handler errors. Treat application errors as sensitive.
+	OnError func(stage string, err error)
 }
 
 // Webhook returns a POST-only handler authenticated by Telegram's secret
@@ -33,6 +40,9 @@ func Webhook(options WebhookOptions, handle Handler) (http.Handler, error) {
 		return nil, errors.New("telegrambotapi: invalid webhook secret token")
 	}
 	limit := options.MaxBodyBytes
+	if options.HandlerTimeout < 0 {
+		return nil, errors.New("telegrambotapi: invalid handler timeout")
+	}
 	if limit < 0 {
 		return nil, errors.New("telegrambotapi: invalid webhook body limit")
 	}
@@ -51,11 +61,21 @@ func Webhook(options WebhookOptions, handle Handler) (http.Handler, error) {
 			http.Error(w, "forbidden", http.StatusForbidden)
 			return
 		}
+		if options.RequireJSON {
+			kind, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+			if err != nil || kind != "application/json" {
+				http.Error(w, "expected JSON", 415)
+				return
+			}
+		}
 		body := http.MaxBytesReader(w, r.Body, limit)
 		defer body.Close()
 		update, err := decodeUpdate(body)
 		if err != nil {
 			var tooLarge *http.MaxBytesError
+			if options.OnError != nil {
+				options.OnError("decode", err)
+			}
 			if errors.As(err, &tooLarge) {
 				http.Error(w, "update too large", http.StatusRequestEntityTooLarge)
 				return
@@ -63,7 +83,16 @@ func Webhook(options WebhookOptions, handle Handler) (http.Handler, error) {
 			http.Error(w, "invalid update", http.StatusBadRequest)
 			return
 		}
-		if err := handle(r.Context(), update); err != nil {
+		ctx := r.Context()
+		if options.HandlerTimeout > 0 {
+			var cancel context.CancelFunc
+			ctx, cancel = context.WithTimeout(ctx, options.HandlerTimeout)
+			defer cancel()
+		}
+		if err := handle(ctx, update); err != nil {
+			if options.OnError != nil {
+				options.OnError("handler", err)
+			}
 			http.Error(w, "update handling failed", http.StatusInternalServerError)
 			return
 		}

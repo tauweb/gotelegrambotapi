@@ -33,6 +33,16 @@ type Config struct {
 	// HTTPClient is optional. Its transport and timeout are reused, but the
 	// bot token is never forwarded through an HTTP redirect.
 	HTTPClient *http.Client
+	// Hooks run synchronously and must support concurrent API calls.
+	BeforeRequest func(method string)
+	AfterRequest  func(RequestEvent)
+}
+
+type RequestEvent struct {
+	Method                string
+	Duration              time.Duration
+	StatusCode, ErrorCode int
+	Failed                bool
 }
 
 // Client is safe for concurrent calls after construction. It never retries.
@@ -42,6 +52,8 @@ type Client struct {
 	filePath string
 	http     *http.Client
 	redact   *strings.Replacer
+	before   func(string)
+	after    func(RequestEvent)
 }
 
 // New validates configuration without making a network request.
@@ -70,6 +82,7 @@ func New(config Config) (*Client, error) {
 		botPath:  prefix + "/bot" + config.Token + "/",
 		filePath: prefix + "/file/bot" + config.Token + "/",
 		http:     &httpClient,
+		before:   config.BeforeRequest, after: config.AfterRequest,
 		redact: strings.NewReplacer(config.Token, "[redacted]",
 			url.QueryEscape(config.Token), "[redacted]",
 			strings.ReplaceAll(config.Token, ":", "%3a"), "[redacted]"),
@@ -93,7 +106,7 @@ func (c *Client) Call(ctx context.Context, method string, params any, result any
 	return c.request(ctx, method, "application/json", bytes.NewReader(payload), result)
 }
 
-func (c *Client) request(ctx context.Context, method, contentType string, body io.Reader, result any) error {
+func (c *Client) request(ctx context.Context, method, contentType string, body io.Reader, result any) (failure error) {
 	if err := ctx.Err(); err != nil {
 		return transportError(ctx, method, err)
 	}
@@ -105,10 +118,27 @@ func (c *Client) request(ctx context.Context, method, contentType string, body i
 	}
 	req.Header.Set("Content-Type", contentType)
 	req.Header.Set("Accept", "application/json")
+	if c.before != nil {
+		c.before(method)
+	}
+	event := RequestEvent{Method: method}
+	if c.after != nil {
+		start := time.Now()
+		defer func() {
+			event.Duration = time.Since(start)
+			event.Failed = failure != nil
+			var api *APIError
+			if errors.As(failure, &api) {
+				event.ErrorCode = api.ErrorCode
+			}
+			c.after(event)
+		}()
+	}
 	res, err := c.http.Do(req)
 	if err != nil {
 		return transportError(ctx, method, err)
 	}
 	defer res.Body.Close()
+	event.StatusCode = res.StatusCode
 	return c.decodeResponse(ctx, method, res, result)
 }
