@@ -130,6 +130,54 @@ The report ignores source hashes and field order. Review Go signatures separatel
 
 ### Optional bot tools
 
+Create a standalone starter from this checkout with
+`go run ./cmd/tgkit init ../mybot .`. The target must be new. The generated
+go.mod uses an absolute local replace for this SDK. Set BOT_TOKEN in the
+environment and run `go run ./cmd/tgkit doctor` for an offline format check.
+Run the starter with `go run -C ../mybot .` on a dedicated polling bot.
+
+Use the context adapter with the existing router:
+
+```go
+routes, err := bot.Group(bot.InChat(models.ChatTypePrivate), []bot.Route{
+    {Match: bot.Command("start", ""), Handle: bot.Bind(client, func(c *bot.Context) error {
+        return c.Send(bot.Message("Hello ").Bold("friend"))
+    })},
+}, bot.Logging(nil))
+if err != nil { return err }
+router, err := bot.NewRouter(routes...)
+if err != nil { return err }
+handle := bot.Chain(router.Handle, bot.Deduplicate(10*time.Minute), bot.Recover)
+_, err = updates.Poll(ctx, client, 0, updates.PollOptions{
+    Workers: 4, WorkerKey: bot.ChatKey,
+}, handle)
+return err
+```
+
+Context.Reply replies to a source message. Edit and Answer target callbacks.
+MessageBuilder.Build returns editable SendMessageParams. Group returns routes
+to append in priority order. Deduplicate shares successful IDs only within
+one wrapped handler and process. Use one instance per bot.
+
+Workers process one fetched batch at a time. Equal keys run in order.
+ChatKey groups events without message chats under zero. Checkpoints advance
+only through the successful prefix after workers finish. Later successes
+can replay after an error, cancellation or restart. Keep effects idempotent.
+Use concurrency-safe handlers and wrap them in Recover for panic handling.
+
+- `fsm.Open(path)` implements fsm.Store with atomic JSON snapshot replacement.
+  Share one instance per local file. Each successful CompareAndSwap rewrites
+  all sessions. Empty next state removes a session.
+- `bot.Albums.Add(msg)` buffers media groups in memory. Periodically call
+  `Drain(time.Second)` and flush with Drain(0) during shutdown. Late items can
+  start another group. Persist before acknowledgment if loss is unacceptable.
+- `broadcast.Send` takes recipients, a positive interval limiter and a send
+  callback. Check both the returned error and report.Failures. Duplicate
+  recipients are attempted separately.
+- `miniapp.Auth(token, time.Minute, next)` expects Authorization with scheme
+  `tma` and raw initData. Use miniapp.UserFromContext after validation.
+  This authenticates the user only. Check permissions and replay separately.
+
 - `fsm.Memory` stores one step per chat/user/thread key. Call
   `Transition(key, "", "name")` to start, check its boolean result and
   transition to the empty string to finish. Restarting clears all sessions.

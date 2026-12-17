@@ -38,7 +38,10 @@ type PollOptions struct {
 	// MaxRetries enables bounded retries for transport failures and HTTP
 	// 502-504. When positive it also caps consecutive retry_after waits.
 	MaxRetries int
-	OnRetry    func(attempt int, delay time.Duration)
+	// Workers above one require WorkerKey. Equal keys run sequentially.
+	Workers   int
+	WorkerKey func(*models.Update) int64
+	OnRetry   func(attempt int, delay time.Duration)
 }
 
 // Poll fetches and handles updates sequentially until the context is canceled
@@ -81,6 +84,9 @@ const cursorIdleLimit = 48 * time.Hour
 func poll(ctx context.Context, client PollingClient, cursor PollCursor, options PollOptions, handle Handler, save SaveCursor, now func() time.Time) (PollCursor, error) {
 	if client == nil || handle == nil {
 		return cursor, errors.New("telegrambotapi: polling requires a client and handler")
+	}
+	if options.Workers < 0 || options.Workers > 1 && options.WorkerKey == nil {
+		return cursor, errors.New("telegrambotapi: invalid worker configuration")
 	}
 	if options.MaxRetries < 0 || cursor.NextOffset < 0 || cursor.NextOffset > 0 && cursor.LastHandledAt.IsZero() ||
 		options.TimeoutSeconds < 0 || options.Limit < 0 || options.Limit > 100 || options.RetryAfterLimit < 0 {
@@ -135,7 +141,13 @@ func poll(ctx context.Context, client PollingClient, cursor PollCursor, options 
 		}
 		ordered := slices.Clone(batch)
 		slices.SortStableFunc(ordered, func(a, b *models.Update) int { return cmp.Compare(a.UpdateID, b.UpdateID) })
-		for _, update := range ordered {
+		var results []error
+		if options.Workers > 1 {
+			ordered = slices.DeleteFunc(ordered, func(u *models.Update) bool { return u.UpdateID < cursor.NextOffset })
+			ordered = slices.CompactFunc(ordered, func(a, b *models.Update) bool { return a.UpdateID == b.UpdateID })
+			results = runBatch(ctx, ordered, options, handle)
+		}
+		for i, update := range ordered {
 			if err := ctx.Err(); err != nil {
 				return cursor, err
 			}
@@ -143,7 +155,13 @@ func poll(ctx context.Context, client PollingClient, cursor PollCursor, options 
 			if id < cursor.NextOffset {
 				continue
 			}
-			if err := handle(ctx, update); err != nil {
+			var handlerErr error
+			if results == nil {
+				handlerErr = handle(ctx, update)
+			} else {
+				handlerErr = results[i]
+			}
+			if err := handlerErr; err != nil {
 				return cursor, fmt.Errorf("telegrambotapi: handle update %d: %w", id, err)
 			}
 			next := PollCursor{NextOffset: id + 1, LastHandledAt: now().UTC()}
