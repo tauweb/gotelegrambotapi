@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Membership and admin permission checks with optional route middleware.
+
 - Optional circuit breaker and JSON response size limit.
 - Bounded priority outbox with send spacing, per-job results and shutdown.
 - JSON Lines recording and replay for updates, plus update benchmarks.

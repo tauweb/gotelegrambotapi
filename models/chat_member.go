@@ -51,3 +51,41 @@ func (u ChatMember) User() *User {
 	}
 	return nil
 }
+
+// IsMember reports current membership. Unknown variants fail closed.
+func (u ChatMember) IsMember() bool {
+	switch v := u.Variant().(type) {
+	case *ChatMemberMember:
+		return v != nil
+	case *ChatMemberRestricted:
+		return v != nil && v.IsMember
+	default:
+		return u.IsAdmin()
+	}
+}
+
+// IsAdmin includes the chat owner.
+func (u ChatMember) IsAdmin() bool {
+	switch v := u.Variant().(type) {
+	case *ChatMemberOwner:
+		return v != nil
+	case *ChatMemberAdministrator:
+		return v != nil
+	}
+	return false
+}
+
+// HasAdminRights grants the owner all rights and checks the requested
+// privileges on administrators. A nil predicate grants no access.
+func (u ChatMember) HasAdminRights(check func(*ChatMemberAdministrator) bool) bool {
+	if check == nil {
+		return false
+	}
+	switch v := u.Variant().(type) {
+	case *ChatMemberOwner:
+		return v != nil
+	case *ChatMemberAdministrator:
+		return v != nil && check(v)
+	}
+	return false
+}

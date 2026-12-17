@@ -293,6 +293,38 @@ Use concurrency-safe handlers and wrap them in Recover for panic handling.
 - `botmock.New` accepts a function returning HTTP status and Telegram JSON.
   See [optional_test.go](optional_test.go) for an offline example.
 
+### Channel membership and administrator permissions
+
+Use a fixed target chat for a subscription gate. Telegram only guarantees
+[getChatMember](https://core.telegram.org/bots/api#getchatmember) for other
+users when the bot is an administrator in that chat.
+
+```go
+channel := models.NumericChatID(-1001234567890)
+gate := bot.RequireMember(client, channel, models.ChatMember.IsMember, denied)
+handle := bot.Chain(router.Handle, gate)
+```
+
+The denied handler runs for nonmembers and missing user identities, including
+messages sent on behalf of chats. Pass nil to acknowledge these silently.
+Callbacks use the pressing user's ID. Restricted members count only when
+is_member is true. This checks membership, not a payment or subscription tier.
+
+Use models.ChatMember.IsAdmin for owners and administrators. Check specific
+privileges directly with a trusted chat ID and the acting user's ID:
+
+```go
+ok, err := client.CheckMember(ctx, chat, userID, func(m models.ChatMember) bool {
+    return m.HasAdminRights(func(a *models.ChatMemberAdministrator) bool {
+        return a.CanDeleteMessages
+    })
+})
+```
+
+Owners pass explicit rights checks. Each lookup makes one API request.
+Unknown roles, mismatched identities and API failures return errors. The
+middleware invokes neither handler on lookup failure.
+
 ### Multi-step conversations
 
 Wrap an existing router with a conversation handler. Use a dedicated store
