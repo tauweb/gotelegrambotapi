@@ -59,13 +59,23 @@ not mean every operation has been verified against live Telegram.
 - Consumers own retry policy, persisted offsets, deduplication, and business
   state. The SDK must not silently retry non-idempotent methods.
 
-## Framework after preview
+## Shared storage (deferred, optional)
 
-Keep the SDK usable alone in the same Go module. Add an optional `bot` package
-for one dispatch path shared by polling and webhook, deterministic first-match
-routing, filters, middleware, and shutdown. Keep keyboard helpers separate.
-Defer FSM, Redis, worker pools, and observability integrations until the
-dispatch contracts are stable.
+The SDK provides in-memory and single-instance JSON file implementations
+of `fsm.Store`. Keep the SDK and its default tests dependency-free.
+Shared storage is not required for the first preview.
+
+Revisit adapters when several bot instances need shared state or rewriting
+the full JSON snapshot becomes too costly. Choose one backend based on the
+deployment.
+
+- Redis: atomic state transitions and optional session expiration.
+- SQL: transactional state transitions with a unique session key.
+- Shared update deduplication: scope IDs by bot, coordinate concurrent
+  claims, release failures and expire abandoned claims.
+
+Isolate drivers and integration tests in optional modules. Test concurrent
+transitions, restart recovery, bot isolation and storage outages.
 
 ## Local release checks
 

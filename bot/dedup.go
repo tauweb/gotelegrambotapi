@@ -2,23 +2,30 @@ package bot
 
 import (
 	"context"
-	"github.com/tauweb/gotelegrambotapi/models"
-	"github.com/tauweb/gotelegrambotapi/updates"
 	"sync"
 	"time"
+
+	"github.com/tauweb/gotelegrambotapi/models"
+	"github.com/tauweb/gotelegrambotapi/updates"
 )
 
 // Deduplicate shares one successful result per update ID within ttl.
 // Concurrent duplicates wait for completion and can retry failures.
 func Deduplicate(ttl time.Duration) Middleware {
 	return func(next updates.Handler) updates.Handler {
-		type entry struct {
-			done  chan struct{}
-			until time.Time
-		}
-		seen := map[int64]*entry{}
-		var mu sync.Mutex
-		var sweep time.Time
+		return deduplicator(ttl, map[int64]*entry{}, nil)(next)
+	}
+}
+
+type entry struct {
+	done  chan struct{}
+	until time.Time
+}
+
+func deduplicator(ttl time.Duration, seen map[int64]*entry, save func(map[int64]*entry) error) Middleware {
+	var mu sync.Mutex
+	var sweep time.Time
+	return func(next updates.Handler) updates.Handler {
 		return func(ctx context.Context, u *models.Update) (err error) {
 			if ttl <= 0 || u == nil || u.UpdateID <= 0 {
 				return next(ctx, u)
@@ -61,6 +68,11 @@ func Deduplicate(ttl time.Duration) Middleware {
 					e.done = nil
 					if success {
 						e.until = time.Now().Add(ttl)
+						if save != nil {
+							if err = save(seen); err != nil {
+								delete(seen, id)
+							}
+						}
 					} else {
 						delete(seen, id)
 					}

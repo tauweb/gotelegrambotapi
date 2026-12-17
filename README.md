@@ -130,10 +130,46 @@ The report ignores source hashes and field order. Review Go signatures separatel
 
 ### Optional bot tools
 
+Define menu commands and routes together. This example uses an existing
+client and context. Calling SetMyCommands replaces the menu for the selected
+scope and language. Apply authorization separately in the router.
+
+```go
+routes, menu, err := bot.CommandMenu("example_bot", bot.CommandRoute{
+    Name: "help", Description: "Show help",
+    Handle: bot.Bind(client, func(c *bot.Context) error {
+        return c.Reply("Use /start to begin")
+    }),
+})
+if err != nil { return err }
+router, err := bot.NewRouter(routes...)
+if err != nil { return err }
+if _, err = client.SetMyCommands(ctx, menu); err != nil { return err }
+_, err = updates.Poll(ctx, client, 0, updates.PollOptions{}, router.Handle)
+return err
+```
+
+Use `keyboard.Paginate` to render only the visible items. The callback receives
+the original index. Use stable IDs for actions on mutable lists.
+
+```go
+grid, err := keyboard.Paginate([]string{"Red", "Green", "Blue"}, 0, 2, "page",
+    func(i int, label string) []*models.InlineKeyboardButton {
+        return keyboard.Row(keyboard.Callback(label, fmt.Sprintf("pick:%d", i)))
+    })
+```
+
+For parse modes, escape user input before combining it with trusted markup.
+Use `format.HTML` between HTML tags and `format.MarkdownV2` for ordinary
+MarkdownV2 text. Inside MarkdownV2 code use `format.Code`. For validated link
+destinations use `format.LinkURL`. EntityBuilder takes unescaped text.
+
 Create a standalone starter from this checkout with
 `go run ./cmd/tgkit init ../mybot .`. The target must be new. The generated
 go.mod uses an absolute local replace for this SDK. Set BOT_TOKEN in the
 environment and run `go run ./cmd/tgkit doctor` for an offline format check.
+Add `--live` to call getMe and getWebhookInfo with a shared 10-second
+timeout. The report omits the webhook URL and last error text.
 Run the starter with `go run -C ../mybot .` on a dedicated polling bot.
 
 Use the context adapter with the existing router:
@@ -158,6 +194,13 @@ Context.Reply replies to a source message. Edit and Answer target callbacks.
 MessageBuilder.Build returns editable SendMessageParams. Group returns routes
 to append in priority order. Deduplicate shares successful IDs only within
 one wrapped handler and process. Use one instance per bot.
+
+For restart recovery, call `mw, err := bot.FileDeduplicate(path, botID, time.Hour)`
+and handle the error before passing mw to Chain. Use one instance per file
+and a separate path from FSM state. Each successful update rewrites the
+active receipt snapshot. Existing receipts keep their original expiration.
+The file holds IDs and expiry times only. Failed saves return an error.
+A crash between a side effect and saving its receipt can cause replay.
 
 Workers process one fetched batch at a time. Equal keys run in order.
 ChatKey groups events without message chats under zero. Checkpoints advance

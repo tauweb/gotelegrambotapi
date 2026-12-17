@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- CommandMenu builds command routes and Telegram menu parameters together.
+- Generic keyboard pagination renders only visible items.
+- The format package escapes HTML and MarkdownV2 text, code and link destinations.
+
 - Independent Go SDK generated from the pinned Telegram Bot API 10.5 schema.
 - JSON and streaming multipart requests, bounded downloads, context-aware
   cancellation, and typed API, transport, and protocol errors.

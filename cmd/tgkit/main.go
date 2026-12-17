@@ -2,12 +2,15 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"github.com/tauweb/gotelegrambotapi"
+	"io"
 	"os"
 	"path/filepath"
 	"strconv"
+	"time"
 )
 
 func main() {
@@ -17,15 +20,21 @@ func main() {
 	}
 }
 func run(args []string) error {
-	if len(args) == 1 && args[0] == "doctor" {
-		if _, err := gotelegrambotapi.New(gotelegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")}); err != nil {
+	if len(args) > 0 && args[0] == "doctor" && (len(args) == 1 || len(args) == 2 && args[1] == "--live") {
+		client, err := gotelegrambotapi.New(gotelegrambotapi.Config{Token: os.Getenv("BOT_TOKEN")})
+		if err != nil {
 			return err
+		}
+		if len(args) == 2 {
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			return liveDoctor(ctx, client, os.Stdout)
 		}
 		fmt.Println("BOT_TOKEN format OK (offline)")
 		return nil
 	}
 	if len(args) != 3 || args[0] != "init" {
-		return errors.New("usage: tgkit init NEW_DIRECTORY SDK_DIRECTORY | tgkit doctor")
+		return errors.New("usage: tgkit init NEW_DIRECTORY SDK_DIRECTORY | tgkit doctor [--live]")
 	}
 	dir := args[1]
 	sdk, err := filepath.Abs(args[2])
@@ -53,6 +62,25 @@ func run(args []string) error {
 		}
 	}
 	return nil
+}
+
+func liveDoctor(ctx context.Context, c *gotelegrambotapi.Client, w io.Writer) error {
+	me, err := c.GetMe(ctx)
+	if err != nil {
+		return fmt.Errorf("getMe: %w", err)
+	}
+	if me == nil || !me.IsBot || me.ID <= 0 {
+		return errors.New("getMe: invalid bot identity")
+	}
+	info, err := c.GetWebhookInfo(ctx)
+	if err != nil {
+		return fmt.Errorf("getWebhookInfo: %w", err)
+	}
+	if info == nil {
+		return errors.New("getWebhookInfo: missing result")
+	}
+	_, err = fmt.Fprintf(w, "Bot ID %d, webhook configured=%t, pending updates=%d, recorded webhook error=%t\n", me.ID, info.URL != "", info.PendingUpdateCount, info.LastErrorDate != nil)
+	return err
 }
 
 const starter = `package main

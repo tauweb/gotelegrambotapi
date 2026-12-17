@@ -4,8 +4,9 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
-	"path/filepath"
 	"sync"
+
+	"github.com/tauweb/gotelegrambotapi/internal/snapshot"
 )
 
 type Store interface {
@@ -70,22 +71,7 @@ func (f *File) CompareAndSwap(k Key, a, b string) (bool, error) {
 	if b != "" {
 		rows = append(rows, record{k, b})
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(f.path), ".fsm-*")
-	if err != nil {
-		return false, err
-	}
-	defer os.Remove(tmp.Name())
-	err = json.NewEncoder(tmp).Encode(rows)
-	if err == nil {
-		err = tmp.Sync()
-	}
-	if closeErr := tmp.Close(); err == nil {
-		err = closeErr
-	}
-	if err != nil {
-		return false, err
-	}
-	if err = os.Rename(tmp.Name(), f.path); err != nil {
+	if err := snapshot.Save(f.path, rows); err != nil {
 		return false, err
 	}
 	if b == "" {
