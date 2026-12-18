@@ -1,0 +1,47 @@
+name: SDK checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.23.x', stable]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - run: go version
+      - run: go test -race -count=1 ./...
+      - run: go vet ./...
+      - run: go run ./cmd/botapi-gen -check
+      - run: go test -C examples/external-bot ./...
+      - name: Check formatting and API comparison tool
+        if: matrix.go == 'stable'
+        run: |
+          gofmt -l . | tee "$RUNNER_TEMP/unformatted"
+          test ! -s "$RUNNER_TEMP/unformatted"
+          go test -C tools/apicheck ./...
+      - name: Compare public API with pull request base
+        if: matrix.go == 'stable' && github.event_name == 'pull_request'
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .api-base
+          persist-credentials: false
+      - name: Reject incompatible API changes
+        if: matrix.go == 'stable' && github.event_name == 'pull_request'
+        run: go run -C tools/apicheck . "$GITHUB_WORKSPACE/.api-base" "$GITHUB_WORKSPACE"

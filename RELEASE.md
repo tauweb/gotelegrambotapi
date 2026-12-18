@@ -1,9 +1,8 @@
 # First public preview
 
-Proposed module and repository: `github.com/tauweb/gotelegrambotapi`.
-Proposed version: `v0.1.0`. Keep the current module path if the repository
-uses that name. Confirm repository ownership and the license before publishing;
-MIT is a proposal, not a license grant.
+Target: `github.com/tauweb/gotelegrambotapi@v0.1.0`.
+Confirm repository ownership and approval of the included MIT license before
+publishing. Do not tag a dirty checkout or a commit missing new source files.
 
 ## Local checks
 
@@ -13,6 +12,10 @@ From the SDK directory:
 go test -race ./...
 go vet ./...
 go run ./cmd/botapi-gen -check
+go test -C examples/external-bot ./...
+go test -C tools/apicheck ./...
+git diff --check
+git status --short
 ```
 
 The schema and generation checks confirm inventory coverage and reproducible
@@ -56,9 +59,17 @@ An opt-in test reported as skipped is not a live pass.
 
 ## Publish and pilot
 
-After the live checks and license approval, publish the SDK as the root of
-its proposed standalone repository and tag `v0.1.0` there, not at the
-BotBender monorepo root. Verify an outside module can import the tagged SDK.
+After live verification and license approval, review all new files, finalize
+the release date and status in CHANGELOG.md and README.md, and commit the
+reviewed sources. Require a clean checkout and passing SDK checks for that
+commit. Verify the tag is unused on the remote. Tag only the standalone SDK
+commit. After publication, verify from a fresh module without a replace:
+
+```sh
+go mod init example.com/sdk-check
+go get github.com/tauweb/gotelegrambotapi@v0.1.0
+go build github.com/tauweb/gotelegrambotapi/...
+```
 
 Pilot in BotBender with a read-only `getMe` check on a test deployment.
 Compare identity fields against the existing client, leave update delivery

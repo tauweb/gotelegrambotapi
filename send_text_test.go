@@ -31,6 +31,29 @@ func TestSendText(t *testing.T) {
 	}
 }
 
+func TestSendTyping(t *testing.T) {
+	const want = `{"business_connection_id":"business","chat_id":-1007,"message_thread_id":8,"action":"typing"}`
+	client := fixtureClient(t, func(req *http.Request) (*http.Response, error) {
+		got, err := io.ReadAll(req.Body)
+		if err != nil || string(got) != want || req.URL.Path != "/backend/bot"+testToken+"/sendChatAction" {
+			t.Fatalf("unexpected request %s %s (%v)", req.URL.Path, got, err)
+		}
+		return response(http.StatusOK, `{"ok":true,"result":true}`), nil
+	})
+	ctx := context.Background()
+	for _, msg := range []*models.Message{nil, {}, {Chat: &models.Chat{}}} {
+		if client.SendTyping(ctx, msg) == nil {
+			t.Fatal("expected a missing chat error")
+		}
+	}
+	if err := client.SendTyping(ctx, &models.Message{
+		Chat: &models.Chat{ID: -1007}, MessageThreadID: models.Ptr(int64(8)),
+		BusinessConnectionID: models.Ptr("business"),
+	}); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestReplyText(t *testing.T) {
 	const want = `{"business_connection_id":"business","chat_id":-1007,"message_thread_id":8,"text":"Hello!","reply_parameters":{"message_id":12}}`
 	client := fixtureClient(t, func(req *http.Request) (*http.Response, error) {

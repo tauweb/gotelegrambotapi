@@ -40,21 +40,30 @@ func (c *Client) EditCallbackText(ctx context.Context, query *models.CallbackQue
 	markup *models.InlineKeyboardMarkup,
 ) (models.MessageOrTrue, error) {
 	params := &EditMessageTextParams{Text: &text, ReplyMarkup: markup}
+	if err := params.TargetCallback(query); err != nil {
+		return models.MessageOrTrue{}, err
+	}
+	return c.EditMessageText(ctx, params)
+}
+
+// TargetCallback sets the edit destination while preserving text and formatting.
+func (params *EditMessageTextParams) TargetCallback(query *models.CallbackQuery) error {
+	params.ChatID, params.MessageID, params.InlineMessageID, params.BusinessConnectionID = nil, nil, nil, nil
 	switch {
 	case query == nil:
-		return models.MessageOrTrue{}, ErrCallbackMessageUnavailable
+		return ErrCallbackMessageUnavailable
 	case query.InlineMessageID != nil && *query.InlineMessageID != "":
 		params.InlineMessageID = query.InlineMessageID
 	case query.Message != nil:
 		msg, ok := query.Message.Variant().(*models.Message)
 		if !ok || msg == nil || msg.Chat == nil || msg.Chat.ID == 0 || msg.MessageID <= 0 {
-			return models.MessageOrTrue{}, ErrCallbackMessageUnavailable
+			return ErrCallbackMessageUnavailable
 		}
 		params.ChatID = models.Ptr(models.NumericChatID(msg.Chat.ID))
 		params.MessageID = &msg.MessageID
 		params.BusinessConnectionID = msg.BusinessConnectionID
 	default:
-		return models.MessageOrTrue{}, ErrCallbackMessageUnavailable
+		return ErrCallbackMessageUnavailable
 	}
-	return c.EditMessageText(ctx, params)
+	return nil
 }

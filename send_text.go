@@ -13,6 +13,20 @@ func (c *Client) SendText(ctx context.Context, chatID models.ChatID, text string
 	return c.SendMessage(ctx, &SendMessageParams{ChatID: &chatID, Text: text})
 }
 
+// SendTyping shows a one-time typing indicator in the source message's chat and thread.
+func (c *Client) SendTyping(ctx context.Context, msg *models.Message) error {
+	if msg == nil || msg.Chat == nil || msg.Chat.ID == 0 {
+		return errors.New("telegrambotapi: typing requires a chat")
+	}
+	_, err := c.SendChatAction(ctx, &SendChatActionParams{
+		ChatID:               models.NumericChatID(msg.Chat.ID),
+		MessageThreadID:      msg.MessageThreadID,
+		BusinessConnectionID: msg.BusinessConnectionID,
+		Action:               models.ChatActionTyping,
+	})
+	return err
+}
+
 // ReplyText sends plain text as a reply to an existing chat message.
 // Use SendMessage for custom quotes, reply markup, or ephemeral replies.
 func (c *Client) ReplyText(ctx context.Context, msg *models.Message, text string) (*models.Message, error) {

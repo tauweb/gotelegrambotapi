@@ -1,6 +1,31 @@
 # Changelog
 
-## Unreleased
+## v0.1.0 (unreleased preview)
+
+This first preview targets Bot API 10.5 and Go 1.23+. The runtime has no
+third-party dependencies. Delivery, routing, storage and scheduling are optional.
+
+### Bot helpers
+
+- Fluent inline and reply keyboards, formatted message edits, route logs,
+  per-sender throttling, admin checks and signal-driven shutdown hooks.
+
+- Optional single-process JSON schedule for one-shot and recurring outbox tasks.
+
+- In-memory outbox scheduling with ScheduleAt, ScheduleAfter and context cancellation.
+
+- Stars checkout, verified receipts, single-host fulfillment journal, refunds and subscription links and renewal controls.
+
+- One-time Telegram Stars invoices with bot.StarsInvoice and Context.SendInvoice.
+
+- Context.Send and Context.SendText split long messages while preserving formatting.
+
+- Outgoing album builder with formatted captions, group validation and Context.SendAlbum.
+
+- MessageBuilder now supports NewLine, Silent, Protect, NoPreview and ReplyTo.
+
+- SendTyping, context typing refresh, plain text and media shortcuts,
+  formatted captions, and callback topic preservation in Context.Send.
 
 - Optional i18n catalogs with language fallback, JSON loading, plain-text
   templates and bot.Context.LanguageCode.
@@ -20,6 +45,8 @@
 - Generic keyboard pagination renders only visible items.
 - The format package escapes HTML and MarkdownV2 text, code and link destinations.
 
+### Transport and API
+
 - Independent Go SDK generated from the pinned Telegram Bot API 10.5 schema.
 - JSON and streaming multipart requests, bounded downloads, context-aware
   cancellation, and typed API, transport, and protocol errors.
@@ -30,7 +57,14 @@
 - `GetUpdatesRaw` returns the original JSON of each update for existing dispatchers.
 - `MaybeInaccessibleMessage.MessageIDs` exposes the target IDs for either message variant.
 - Optional command and callback routing, middleware, and keyboard helpers.
-- Reproducible generation, wire-level fixtures, runnable examples, and an
+- Reproducible generation, wire-level fixtures, runnable examples, and
   opt-in live tests for read-only methods and a file round trip.
+
+### Operational limits
+
+- The file schedule and Stars journal each require one owner. Reconcile
+  uncertain grants before retrying. Scheduled sends can be lost after a crash.
+- Multipart text delivery can partially succeed. Retrying the entire message
+  can duplicate earlier parts.
 
 No public version has been tagged.

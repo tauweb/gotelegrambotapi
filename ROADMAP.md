@@ -1,10 +1,8 @@
-# TGKit roadmap
+# Telegram Bot API for Go roadmap
 
-This plan adapts the TGKit proposal to the existing Go module. It is not a
-rewrite plan. The working module path is `github.com/tauweb/gotelegrambotapi`;
-decide whether to publish it under that name or rename it to TGKit before
-the first public tag. Do not migrate BotBender until the SDK is ready and the
-integration is explicitly approved.
+The first preview targets `github.com/tauweb/gotelegrambotapi@v0.1.0`.
+Follow [the release checklist](RELEASE.md) before publishing.
+BotBender integration requires separate approval.
 
 ## What exists
 
@@ -13,7 +11,9 @@ integration is explicitly approved.
 | SDK transport | JSON and streaming multipart, custom HTTP client and endpoint, typed API errors, no implicit retries |
 | Schema | Bot API 10.5, 194 methods and 426 official types, source digests and reviewed overrides |
 | Go generation | Offline regeneration, inventory coverage checks, tagged and shape-based variants, unknown update fields preserved |
-| Update delivery | Sequential polling and synchronous authenticated webhook in the optional `updates` package |
+| Update delivery | Sequential or keyed parallel polling and synchronous authenticated webhooks |
+| Bot helpers | Routing, middleware, keyboards, formatted edits, albums, localization, Stars and conversations |
+| Scheduling | Priority queue and optional single-process JSON schedule |
 | Verification | HTTP wire fixtures, race tests, and an opt-in live smoke test for read-only methods |
 | Public release | Not published; live verification, release checks, and license still pending |
 
@@ -39,7 +39,7 @@ not mean every operation has been verified against live Telegram.
    duplicate IDs, cancellation after fetch, handler and checkpoint failures,
    and long idle periods. A webhook test verifies that concurrent requests
    are acknowledged independently. Verify live delivery on a dedicated test bot.
-4. **Prepare the release.** Monorepo CI checks formatting, tests with the
+4. **Prepare the release.** SDK CI checks formatting, tests with the
    race detector, vet, and generated-file drift. Runnable polling and
    webhook examples, the changelog, and compatibility guidance are in place.
    Confirm the license

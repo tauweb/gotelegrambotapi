@@ -3,7 +3,7 @@
 Licensed under the [MIT License](LICENSE).
 
 An independent Go 1.23+ client for the [Telegram Bot API](https://core.telegram.org/bots/api).
-The target for the first full release is Bot API 10.5. JSON and streaming
+The v0.1.0 preview targets Bot API 10.5. JSON and streaming
 multipart transports are implemented, and Go declarations are generated for the
 pinned schema. Tagged families such as inline results, reactions, members,
 media, and rich blocks have typed variants and preserve unknown variants as
@@ -11,6 +11,20 @@ raw JSON. RichText also accepts strings and nested sequences, while message
 accessibility and inline content use their documented JSON shapes.
 The module and its root package are named `gotelegrambotapi`. The module path is
 `github.com/tauweb/gotelegrambotapi`.
+
+## Try the preview
+
+Before tagging, run `go test -C examples/external-bot ./...` from the SDK
+checkout to compile the [external bot](examples/external-bot) against local
+sources. After publication, install the tagged version in your Go module:
+
+```sh
+go get github.com/tauweb/gotelegrambotapi@v0.1.0
+```
+
+Import `github.com/tauweb/gotelegrambotapi` and supply a token from your
+application configuration. See [compatibility](COMPATIBILITY.md) and
+[release notes](CHANGELOG.md) for the scope of the preview.
 
 ```go
 client, err := gotelegrambotapi.New(gotelegrambotapi.Config{Token: token})
@@ -152,10 +166,101 @@ if err != nil { return err } // Includes ErrFull and ErrClosed.
 return <-result
 ```
 
+Use `queue.ScheduleAt(ctx, when, priority, send)` for a time.Time or
+`queue.ScheduleAfter(ctx, delay, priority, send)` for a duration. Both
+return the same result channel and admission error as Submit. For example:
+
+```go
+jobCtx, cancel := context.WithCancel(appCtx)
+result, err := queue.ScheduleAfter(jobCtx, 5*time.Minute, 10, func(ctx context.Context) error {
+    _, err := client.SendText(ctx, chatID, "Reminder")
+    return err
+})
+if err != nil { cancel(); return err }
+defer cancel()
+return <-result
+```
+
+Future jobs reserve capacity without blocking ready sends. The time is the
+earliest eligible instant; priority, worker availability and spacing still
+apply. Shutdown waits even for future jobs. Cancel their contexts before
+shutdown to discard them. Jobs do not survive restart.
+
 Share the queue across producers. Keep job contexts alive until completion.
 Shutdown closes admission and drains accepted jobs. Its deadline only limits
 the wait. Cancel job contexts to interrupt pending work. Jobs live in memory.
 Wait for the result before acknowledging an update that requires delivery.
+
+### Recurring and persisted sends
+
+Use one Schedule per file and process. Create the private parent directory
+first. An empty path keeps the schedule in memory. Add tasks only when
+creating them; OpenSchedule restores saved IDs on startup.
+
+```go
+s, err := outbox.OpenSchedule("reminders.json")
+if err != nil { return err }
+if _, exists := s.Get("daily"); !exists {
+    err = s.Add(outbox.Task{ID: "daily", At: time.Now().Add(time.Hour),
+        Every: 24*time.Hour, Payload: "Daily reminder"})
+    if err != nil { return err }
+}
+return s.Run(appCtx, queue, func(ctx context.Context, task outbox.Task) error {
+    _, err := client.SendText(ctx, chatID, task.Payload)
+    return err
+}, func(task outbox.Task, err error) {
+    log.Printf("task %s failed: %v", task.ID, err)
+})
+```
+
+Run blocks; use an application goroutine and cancel its context before
+queue shutdown. From another goroutine call s.Cancel(id) to remove a task.
+Every is a fixed duration (zero for one-shot), not a calendar rule.
+Missed periods coalesce into one run. The next time or removal is saved
+before invoking the handler. A crash or failed send can lose that occurrence;
+there is no automatic replay. Storage errors stop Run. Keep payloads free
+of secrets and supply the handler again on restart.
+
+### Builders and route middleware
+
+```go
+keys := keyboard.NewInline().Callback("Yes", "yes").Callback("No", "no").
+    Row().URL("Help", "https://example.org/help").Build()
+return c.EditMessage(bot.Message("Status ").Bold("ready").NoPreview().Keyboard(keys))
+```
+
+EditMessage targets a callback. For a known chat and message, use
+`b.BuildEdit(chatID, messageID)` with client.EditMessageText. Edits are
+single messages. Use inline keyboards only and omit delivery options.
+For new messages use `bot.Message("Choose").ReplyKeyboard(keyboard.NewReply().Text("OK").Resize().Build())`.
+
+```go
+limit, err := bot.AntiFlood(3, time.Second, nil)
+if err != nil { return err }
+guarded := bot.Chain(handler, bot.RouteLogging(nil, "moderate"), limit,
+    bot.RequireAdmin(client, chatID, func(a *models.ChatMemberAdministrator) bool {
+        return a.CanDeleteMessages
+    }, denied))
+```
+
+Use static route labels. Each AntiFlood instance shares a per-sender
+fixed window across its routes and chats. Use a denial handler to answer
+throttled callbacks. Payment events bypass the limiter.
+
+### Graceful shutdown
+
+```go
+return bot.Run(ctx, 10*time.Second, func(run context.Context) error {
+    _, err := updates.Poll(run, client, 0, updates.PollOptions{}, handler)
+    return err
+}, queue.Shutdown)
+```
+
+Run cancels the service on interrupt, SIGTERM or parent cancellation.
+For webhooks call bot.Serve inside the service. Stop and join background
+workers in the service before returning. Cleanup hooks run in order with
+a shared timeout starting after the service returns. Hooks and workers
+must honor context cancellation. Cancel future jobs before draining.
 
 ## Receiving updates
 
@@ -262,6 +367,90 @@ _, err = updates.Poll(ctx, client, 0, updates.PollOptions{
 }, handle)
 return err
 ```
+
+Inside a bound handler, use `c.SendText("Ready")` for plain text or reuse
+the message builder for formatted captions:
+
+```go
+caption := bot.Message("Result ").Code("42").Text(" ").Spoiler("details")
+return c.SendPhoto(fileID, caption)
+```
+
+`SendVideo` and `SendDocument` use the same arguments. Pass nil for no caption.
+The builder also supports Underline and Strikethrough. Use `c.Typing()` for
+a single indicator or run `c.KeepTyping(ctx)` in a goroutine with a cancellable
+child of c.Context. It refreshes every four seconds until cancellation or
+an error. Cancel and wait for it to exit before sending the final reply.
+
+Use delivery options on a message or caption. Only text messages support
+`NoPreview()`. `ReplyTo` takes a message ID in the destination chat.
+
+```go
+return c.Send(bot.Message("Report").NewLine().Bold("Ready").
+    Silent().Protect().NoPreview().ReplyTo(messageID))
+```
+
+Send 2–10 items together with formatted captions. Put delivery options on
+the album. Audio and document groups must each contain only their own type.
+
+```go
+return c.SendAlbum(bot.Album().
+    Photo(photoID, bot.Message("Trip").Bold(" highlights")).
+    Video(videoID, nil).
+    Silent())
+```
+
+For uploads, use `attach://name` and pass matching attachments after the
+album. For low-level access, call `album.Build(chatID)` and pass the result
+to `client.SendMediaGroup`.
+
+Context.Send and Context.SendText split text over 4096 characters into
+sequential messages, preserving builder formatting. Only the first part
+replies to the target and only the last includes the keyboard. Sending stops
+at the first error, which reports the number of confirmed parts. Retrying
+the whole operation can duplicate messages. Reply, Edit, captions and the
+low-level client retain their single-request behavior.
+
+Send a one-time Telegram Stars invoice using a server-side order ID:
+
+```go
+return c.SendInvoice(bot.StarsInvoice("E-book", orderID, 50).
+    Description("PDF edition"))
+```
+
+This only sends the invoice. Handle pre-checkout separately and verify
+the buyer, payload, XTR currency and amount against your order. Deliver only
+after verifying a successful_payment update. Persist telegram_payment_charge_id
+and guard against duplicate fulfillment. See the [Stars payment flow](https://core.telegram.org/bots/payments-stars).
+
+### Stars checkout and fulfillment
+
+Accept updates.PreCheckoutQuery and updates.Message on an authenticated
+update source. Load a trusted bot.StarOrder by its unique opaque payload
+from your server. Never build the expected order from the incoming amount
+or buyer. Check availability and order status before approval.
+
+1. Within 10 seconds call `ok, err := c.CheckStars(order, "Order unavailable")`.
+   Pass nil for unknown, expired or unavailable orders. A rejection returns
+   false, nil when Telegram acknowledges it. Do not grant here.
+2. On successful_payment, reload the order and call
+   `granted, err := c.FulfillStars(*order, store)`. Keep completed orders
+   available for replay checks. In a database, implement bot.StarFulfillment
+   with one transaction for charge uniqueness, one-time order uniqueness
+   and delivery. Keep receipts for refunds and reconciliation.
+3. For a single host use `bot.StarJournal{Dir: privateDir, Grant: deliver}`
+   with a pre-created persistent private directory per bot supporting hard
+   links and directory sync. Completed duplicates return false, nil.
+   Concurrent or unresolved attempts, failed grants and conflicting charges
+   return bot.ErrStarReview. Check the receipt and actual entitlement before
+   recovery. Never blindly retry or delete markers. A second charge for a
+   one-time order needs merchant review for refund. Files are not pruned.
+4. For subscriptions use `link, err := invoice.SubscriptionLink(ctx, client)`
+   and set StarOrder.Subscription. Apply the maximum verified ExpiresAt,
+   never add a period on replay. Keep the first receipt for
+   `receipt.SetRenewal(ctx, client, false)`. True allows resumption.
+   After authorization use `receipt.Refund(ctx, client)` for a specific
+   charge. The application manages access changes and refund records.
 
 Context.Reply replies to a source message. Edit and Answer target callbacks.
 MessageBuilder.Build returns editable SendMessageParams. Group returns routes

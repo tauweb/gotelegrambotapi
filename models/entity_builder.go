@@ -32,6 +32,26 @@ func (b *EntityBuilder) Italic(text string) *EntityBuilder {
 	return b.span(text, MessageEntity{Type: MessageEntityItalic})
 }
 
+// Code appends a code span.
+func (b *EntityBuilder) Code(text string) *EntityBuilder {
+	return b.span(text, MessageEntity{Type: MessageEntityCode})
+}
+
+// Underline appends a underline span.
+func (b *EntityBuilder) Underline(text string) *EntityBuilder {
+	return b.span(text, MessageEntity{Type: MessageEntityUnderline})
+}
+
+// Strikethrough appends a strikethrough span.
+func (b *EntityBuilder) Strikethrough(text string) *EntityBuilder {
+	return b.span(text, MessageEntity{Type: MessageEntityStrikethrough})
+}
+
+// Spoiler appends a spoiler span.
+func (b *EntityBuilder) Spoiler(text string) *EntityBuilder {
+	return b.span(text, MessageEntity{Type: MessageEntitySpoiler})
+}
+
 // Link appends a text link. The URL is passed to Telegram unchanged.
 func (b *EntityBuilder) Link(label, url string) *EntityBuilder {
 	return b.span(label, MessageEntity{Type: MessageEntityTextLink, URL: &url})
