@@ -30,3 +30,9 @@ func Callback(text, data string) *models.InlineKeyboardButton {
 func URL(text, url string) *models.InlineKeyboardButton {
 	return &models.InlineKeyboardButton{Text: text, URL: &url}
 }
+
+// WebApp opens a Mini App in a private chat with the bot.
+// Pass the HTTPS URL of the app.
+func WebApp(label, url string) *models.InlineKeyboardButton {
+	return &models.InlineKeyboardButton{Text: label, WebApp: &models.WebAppInfo{URL: url}}
+}

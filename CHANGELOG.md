@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added `InlineBuilder.WebApp` and `ReplyBuilder.RequestContact` with matching
+  standalone helpers in the keyboard package.
+
 ## v0.1.0 (unreleased preview)
 
 This first preview targets Bot API 10.5 and Go 1.23+. The runtime has no

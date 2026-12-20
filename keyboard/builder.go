@@ -19,8 +19,14 @@ func (b *InlineBuilder) Callback(label, data string) *InlineBuilder {
 	return b.Button(Callback(label, data))
 }
 func (b *InlineBuilder) URL(label, url string) *InlineBuilder { return b.Button(URL(label, url)) }
-func (b *InlineBuilder) Row() *InlineBuilder                  { b.rows = append(b.rows, nil); return b }
-func (b *InlineBuilder) Build() *models.InlineKeyboardMarkup  { return Inline(b.rows...) }
+
+// WebApp adds a private-chat Mini App button with an HTTPS URL.
+func (b *InlineBuilder) WebApp(label, url string) *InlineBuilder {
+	return b.Button(WebApp(label, url))
+}
+
+func (b *InlineBuilder) Row() *InlineBuilder                 { b.rows = append(b.rows, nil); return b }
+func (b *InlineBuilder) Build() *models.InlineKeyboardMarkup { return Inline(b.rows...) }
 
 // ReplyBuilder collects custom reply buttons.
 type ReplyBuilder struct {
@@ -36,9 +42,15 @@ func (b *ReplyBuilder) Button(button *models.KeyboardButton) *ReplyBuilder {
 	return b
 }
 func (b *ReplyBuilder) Text(label string) *ReplyBuilder { return b.Button(Text(label)) }
-func (b *ReplyBuilder) Row() *ReplyBuilder              { b.rows = append(b.rows, nil); return b }
-func (b *ReplyBuilder) Resize() *ReplyBuilder           { b.resize = true; return b }
-func (b *ReplyBuilder) OneTime() *ReplyBuilder          { b.once = true; return b }
+
+// RequestContact adds a private-chat button for sharing the user's phone number.
+func (b *ReplyBuilder) RequestContact(label string) *ReplyBuilder {
+	return b.Button(RequestContact(label))
+}
+
+func (b *ReplyBuilder) Row() *ReplyBuilder     { b.rows = append(b.rows, nil); return b }
+func (b *ReplyBuilder) Resize() *ReplyBuilder  { b.resize = true; return b }
+func (b *ReplyBuilder) OneTime() *ReplyBuilder { b.once = true; return b }
 func (b *ReplyBuilder) Build() *models.ReplyKeyboardMarkup {
 	m := Reply(b.rows...)
 	if b.resize {

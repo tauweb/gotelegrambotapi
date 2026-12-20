@@ -24,6 +24,11 @@ func Text(label string) *models.KeyboardButton {
 	return &models.KeyboardButton{Text: label}
 }
 
+// RequestContact asks the user to share their phone number in a private chat.
+func RequestContact(label string) *models.KeyboardButton {
+	return &models.KeyboardButton{Text: label, RequestContact: models.Ptr(true)}
+}
+
 // RemoveReply asks the client to remove the current custom reply keyboard.
 func RemoveReply() *models.ReplyKeyboardRemove {
 	return &models.ReplyKeyboardRemove{RemoveKeyboard: true}

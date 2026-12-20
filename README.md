@@ -113,6 +113,18 @@ wrap it with `models.NewReplyMarkup` as above. To remove the keyboard, wrap
 `keyboard.RemoveReply()` instead. A text button sends a regular message,
 not a callback query.
 
+In a private chat with the bot, use an inline button to launch a Mini App
+or a reply button to ask the user to share their phone number. Send each
+keyboard in a separate message.
+
+```go
+app := keyboard.NewInline().WebApp("Open app", "https://example.com/app").Build()
+contact := keyboard.NewReply().RequestContact("Share phone").Text("Skip").Resize().Build()
+```
+
+For explicit rows, use `keyboard.WebApp(label, url)` and
+`keyboard.RequestContact(label)`. Use an HTTPS URL for the Mini App.
+
 ## Polls and quizzes
 
 The optional `poll` package validates plain-text questions and options.
