@@ -72,7 +72,7 @@ func AntiFlood(limit int, window time.Duration, denied updates.Handler) (Middlew
 		return func(ctx context.Context, u *models.Update) error {
 			user := sender(u)
 			m := sourceMessage(u)
-			if user == nil || user.ID <= 0 || (m != nil && (m.SenderChat != nil || m.SuccessfulPayment != nil || m.RefundedPayment != nil)) || allow(user.ID) {
+			if user == nil || user.ID <= 0 || u.PreCheckoutQuery != nil || u.ShippingQuery != nil || u.PurchasedPaidMedia != nil || (m != nil && (m.SenderChat != nil || m.SuccessfulPayment != nil || m.RefundedPayment != nil)) || allow(user.ID) {
 				return next(ctx, u)
 			}
 			if denied != nil {

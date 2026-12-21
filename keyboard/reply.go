@@ -33,3 +33,18 @@ func RequestContact(label string) *models.KeyboardButton {
 func RemoveReply() *models.ReplyKeyboardRemove {
 	return &models.ReplyKeyboardRemove{RemoveKeyboard: true}
 }
+func RequestLocation(label string) *models.KeyboardButton {
+	return &models.KeyboardButton{Text: label, RequestLocation: models.Ptr(true)}
+}
+func RequestPoll(label string) *models.KeyboardButton {
+	return &models.KeyboardButton{Text: label, RequestPoll: &models.KeyboardButtonPollType{}}
+}
+func RequestUser(label string, request models.KeyboardButtonRequestUsers) *models.KeyboardButton {
+	return &models.KeyboardButton{Text: label, RequestUsers: &request}
+}
+func RequestChat(label string, request models.KeyboardButtonRequestChat) *models.KeyboardButton {
+	return &models.KeyboardButton{Text: label, RequestChat: &request}
+}
+func ReplyWebApp(label, url string) *models.KeyboardButton {
+	return &models.KeyboardButton{Text: label, WebApp: &models.WebAppInfo{URL: url}}
+}

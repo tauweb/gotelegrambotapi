@@ -27,6 +27,33 @@ func sender(u *models.Update) *models.User {
 	if u == nil {
 		return nil
 	}
+	if u.ShippingQuery != nil {
+		return u.ShippingQuery.From
+	}
+	if u.PreCheckoutQuery != nil {
+		return u.PreCheckoutQuery.From
+	}
+	if u.ChosenInlineResult != nil {
+		return u.ChosenInlineResult.From
+	}
+	if u.ChatMember != nil {
+		return u.ChatMember.From
+	}
+	if u.MyChatMember != nil {
+		return u.MyChatMember.From
+	}
+	if u.ChatJoinRequest != nil {
+		return u.ChatJoinRequest.From
+	}
+	if u.PollAnswer != nil {
+		return u.PollAnswer.User
+	}
+	if u.InlineQuery != nil {
+		return u.InlineQuery.From
+	}
+	if u.MessageReaction != nil {
+		return u.MessageReaction.User
+	}
 	if u.CallbackQuery != nil {
 		return u.CallbackQuery.From
 	}

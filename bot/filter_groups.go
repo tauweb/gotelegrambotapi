@@ -69,6 +69,27 @@ func messageChat(update *models.Update) *models.Chat {
 	if update == nil {
 		return nil
 	}
+	if update.ChatMember != nil {
+		return update.ChatMember.Chat
+	}
+	if update.MyChatMember != nil {
+		return update.MyChatMember.Chat
+	}
+	if update.ChatJoinRequest != nil {
+		return update.ChatJoinRequest.Chat
+	}
+	if update.ChatBoost != nil {
+		return update.ChatBoost.Chat
+	}
+	if update.RemovedChatBoost != nil {
+		return update.RemovedChatBoost.Chat
+	}
+	if update.MessageReaction != nil {
+		return update.MessageReaction.Chat
+	}
+	if update.MessageReactionCount != nil {
+		return update.MessageReactionCount.Chat
+	}
 	if msg := sourceMessage(update); msg != nil {
 		return msg.Chat
 	}

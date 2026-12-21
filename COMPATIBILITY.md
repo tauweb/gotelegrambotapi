@@ -18,6 +18,5 @@
   Keep handlers idempotent and run only one polling consumer for a token.
   Installing or removing a webhook is a separate, explicit operation.
 
-The module is independent of BotBender. Consumers moving from another
-SDK should adapt at their Telegram boundary rather than assuming matching
-Go models, option types, or error behavior.
+When migrating from another SDK, check how your application maps Telegram
+models, options and errors to the new client.

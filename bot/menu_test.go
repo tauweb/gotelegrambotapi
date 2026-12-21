@@ -8,7 +8,7 @@ import (
 
 func TestMenuRoutes(t *testing.T) {
 	called := false
-	cmd := CommandRoute{Name: "help", Description: "Помощь", Handle: func(context.Context, *models.Update) error { called = true; return nil }}
+	cmd := CommandRoute{Name: "help", Description: "Help", Handle: func(context.Context, *models.Update) error { called = true; return nil }}
 	routes, p, err := CommandMenu("demo", cmd)
 	if err != nil || p.Commands[0].Command != "help" {
 		t.Fatal(err)

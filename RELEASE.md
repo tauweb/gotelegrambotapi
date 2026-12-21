@@ -71,7 +71,7 @@ go get github.com/tauweb/gotelegrambotapi@v0.2.0
 go build github.com/tauweb/gotelegrambotapi/...
 ```
 
-Pilot in BotBender with a read-only `getMe` check on a test deployment.
+Start with a read-only `getMe` check on a test deployment.
 Compare identity fields against the existing client, leave update delivery
 and message sending on the existing client, then decide whether to migrate
 another operation. Do not switch production polling as part of the preview.

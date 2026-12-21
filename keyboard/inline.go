@@ -36,3 +36,15 @@ func URL(text, url string) *models.InlineKeyboardButton {
 func WebApp(label, url string) *models.InlineKeyboardButton {
 	return &models.InlineKeyboardButton{Text: label, WebApp: &models.WebAppInfo{URL: url}}
 }
+func Login(label, url string) *models.InlineKeyboardButton {
+	return &models.InlineKeyboardButton{Text: label, LoginURL: &models.LoginUrl{URL: url}}
+}
+func Query(label, query string) *models.InlineKeyboardButton {
+	return &models.InlineKeyboardButton{Text: label, SwitchInlineQuery: &query}
+}
+func QueryChat(label, query string) *models.InlineKeyboardButton {
+	return &models.InlineKeyboardButton{Text: label, SwitchInlineQueryCurrentChat: &query}
+}
+func CopyText(label, text string) *models.InlineKeyboardButton {
+	return &models.InlineKeyboardButton{Text: label, CopyText: &models.CopyTextButton{Text: text}}
+}

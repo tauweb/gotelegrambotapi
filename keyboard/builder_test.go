@@ -22,14 +22,14 @@ func TestFluent(t *testing.T) {
 
 func TestPrivateChatButtons(t *testing.T) {
 	const url = "https://example.com/app?report_id=42"
-	inline := NewInline().WebApp("Открыть", url).Row().Callback("Back", "back").Build()
+	inline := NewInline().WebApp("Open", url).Row().Callback("Back", "back").Build()
 	reply := NewReply().RequestContact("Share phone").Text("Skip").Resize().OneTime().Build()
 	for _, tc := range []struct {
 		name   string
 		markup models.ReplyMarkup
 		want   string
 	}{
-		{"web app", models.NewReplyMarkup(inline), `{"inline_keyboard":[[{"text":"Открыть","web_app":{"url":"https://example.com/app?report_id=42"}}],[{"text":"Back","callback_data":"back"}]]}`},
+		{"web app", models.NewReplyMarkup(inline), `{"inline_keyboard":[[{"text":"Open","web_app":{"url":"https://example.com/app?report_id=42"}}],[{"text":"Back","callback_data":"back"}]]}`},
 		{"contact", models.NewReplyMarkup(reply), `{"keyboard":[[{"text":"Share phone","request_contact":true},{"text":"Skip"}]],"resize_keyboard":true,"one_time_keyboard":true}`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

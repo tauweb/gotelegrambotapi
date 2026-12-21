@@ -1,6 +1,32 @@
 # Changelog
 
-## v0.2.0 (unreleased)
+## v0.2.0 (2026-12-21)
+
+### Routing performance
+
+- Indexed callback actions and exact reply labels at handler construction.
+  See [the SDK audit](AUDIT.md) for measurements and migration notes.
+
+### High-level bot API
+
+- Added `bot.New`, command and media handlers, callback actions, fallback
+  routes, lifecycle hooks and error observation. See the [example](examples/app).
+- Added typed per-update keys, Context accessors, message actions and
+  edit-or-send and edit-or-reply helpers.
+- Added `Ack`, `Alert` and optional `AutoRespond` for bound handlers.
+- Added nested middleware groups, event handlers and optional command menu
+  synchronization with scope and language settings.
+- Added keyboard pagination, escaped HTML and MarkdownV2 text arguments,
+  and photo, video and document uploads from paths, bytes and readers.
+- Added keyboard menus, grids, row splitting, action styles, copy and query
+  buttons, reply requests and optional validation for both builders.
+- Added exact reply text matching, callback fallbacks, per-route middleware,
+  command triggering, typed arguments and inline and checkout responses.
+- Added media, poll, channel, membership, topic and boost handlers.
+- Added Ask conversations, automatic catalog selection, literal translated
+  replies, offline botmock scenarios and the bilingual tgkit starter.
+- Fixed premature automatic acknowledgements inside Trigger and exempted
+  checkout and shipping queries from sender throttling.
 
 ### Client and polling
 

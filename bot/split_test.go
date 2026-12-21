@@ -28,7 +28,7 @@ func TestBlankChunks(t *testing.T) {
 
 func TestMessageBoundaries(t *testing.T) {
 	for _, emoji := range []string{"👍🏽", "👨‍👩‍👧‍👦", "🇷🇺", "❤️", "e\u0301"} {
-		prefix := strings.Repeat("я", 4095)
+		prefix := strings.Repeat("é", 4095)
 		text := prefix + emoji + "!"
 		if cut := chunkEnd(text); text[:cut] != prefix {
 			t.Fatalf("split %q at %d", emoji, cut)

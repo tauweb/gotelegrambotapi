@@ -7,9 +7,9 @@ import (
 )
 
 func TestLanguage(t *testing.T) {
-	u := &models.Update{Message: &models.Message{From: &models.User{LanguageCode: models.Ptr("ru-RU")}}}
+	u := &models.Update{Message: &models.Message{From: &models.User{LanguageCode: models.Ptr("es-ES")}}}
 	c := &Context{Update: u}
-	if c.LanguageCode() != "ru-RU" {
+	if c.LanguageCode() != "es-ES" {
 		t.Fatal(c.LanguageCode())
 	}
 	u.CallbackQuery = &models.CallbackQuery{From: &models.User{LanguageCode: models.Ptr("es")}}

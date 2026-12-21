@@ -21,7 +21,15 @@ func Bind(client *gotelegrambotapi.Client, fn func(*Context) error) updates.Hand
 		if client == nil || fn == nil || u == nil {
 			return errors.New("bot: invalid context handler")
 		}
-		return fn(&Context{ctx, client, u})
+		c := &Context{ctx, client, u}
+		err := fn(c)
+		state, _ := dispatchKey.Get(ctx)
+		if _, ok := responseKey.Get(ctx); ok && u.CallbackQuery != nil && !state.active {
+			if ackErr := c.Ack(); err == nil {
+				return ackErr
+			}
+		}
+		return err
 	}
 }
 
@@ -119,7 +127,7 @@ func (c *Context) Edit(text string) error {
 	return err
 }
 func (c *Context) Answer(text string) error {
-	return c.Client.AnswerCallbackText(c.Context, c.Update.CallbackQuery, text)
+	return c.respond(text, false)
 }
 
 // Send splits long text into sequential messages. Only the first replies

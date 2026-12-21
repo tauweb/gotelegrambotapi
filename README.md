@@ -3,7 +3,7 @@
 Licensed under the [MIT License](LICENSE).
 
 An independent Go 1.23+ client for the [Telegram Bot API](https://core.telegram.org/bots/api).
-The upcoming v0.2.0 preview targets Bot API 10.5. JSON and streaming
+The v0.2.0 preview targets Bot API 10.5. JSON and streaming
 multipart transports are implemented, and Go declarations are generated for the
 pinned schema. Tagged families such as inline results, reactions, members,
 media, and rich blocks have typed variants and preserve unknown variants as
@@ -12,7 +12,176 @@ accessibility and inline content use their documented JSON shapes.
 The module and its root package are named `gotelegrambotapi`. The module path is
 `github.com/tauweb/gotelegrambotapi`.
 
-## Client defaults and migration from telebot
+Start with the [interactive guide and offline examples](examples/README.md)
+or use the [cookbook](COOKBOOK.md) for ten short recipes.
+
+## High-level bot API (v0.2.0 preview)
+
+The [menu example](examples/app/main.go) uses the local SDK. Set
+`TELEGRAM_BOT_TOKEN` and run `go run ./examples/app` with a dedicated
+development bot. The example starts long polling and handles /start.
+
+```go
+app := bot.New(client)
+app.Use(bot.Recover, bot.AutoRespond())
+app.Command("start", func(c *bot.Context) error {
+    return c.Reply("Welcome")
+})
+app.OnText(func(c *bot.Context) error {
+    return c.SendText("Try /start")
+})
+return app.Start(ctx)
+```
+
+- Configure routes before starting. Set `app.Username` without @ for
+  addressed commands. Text, photo and document routes handle new messages.
+  Text excludes commands. `OnUnknownCommand` handles unmatched commands
+  addressed to this bot or without a username. `OnUnhandled` runs last.
+- `Handler()` validates registrations and returns a reusable handler for
+  webhooks or `updates.PollFromCursor`. `Start` uses `app.PollOptions`
+  (initially `updates.DefaultPollOptions()`), runs startup hooks and polls
+  from offset zero. Shutdown hooks share a ten-second deadline by default.
+  `OnError` observes update errors. They still reach the delivery layer.
+- Use `keyboard.Action(label, id)` with `app.Button` and check the error
+  from `WithData(args...)`. IDs and arguments cannot contain colons.
+  Callback data is limited to 64 bytes. Validate arguments and permissions
+  in the handler. `ArgInt64(0)` reads the first numeric argument.
+- `AutoRespond()` sends a silent acknowledgement after a bound callback
+  handler unless it already used `Ack`, `Answer` or `Alert`. Call `Ack`
+  before slow work. Raw client calls bypass tracking. A failed automatic
+  response can cause redelivery, so make side effects idempotent.
+- `EditOrSend` and `EditOrReply` edit callback targets and propagate edit
+  failures. `RemoveKeyboard` removes inline markup. `DeleteAfter` waits
+  synchronously and respects cancellation.
+- Read update data with `Message`, `Sender`, `Chat`, `Callback`, `Payment`,
+  `ThreadID`, `Text`, `Entities`, `Data` and `Args`. Missing objects return
+  nil. For typed middleware data, create a shared `key := bot.NewKey[int]()`,
+  pass `key.With(ctx, value)` to the next handler and read `key.Get(c)`.
+
+### Grouped routes and command menus
+
+```go
+admin := app.Group(bot.Authorize(bot.FromUser(adminID)))
+admin.Command("stats", stats)
+app.Command("help", help).Description("Show help")
+app.SyncCommands(bot.MenuOptions{LanguageCode: "en"})
+```
+
+Groups can be nested. Global middleware wraps group middleware. Route IDs
+must be unique across groups. Only commands with descriptions are published.
+Calling `SyncCommands()` schedules replacement of the default Telegram menu
+at startup. Pass one or more `MenuOptions` to target a language or `Scope`.
+Each target receives the same descriptions. For webhook delivery, call
+`app.PublishCommands(ctx, opts)` explicitly. Menu visibility does not grant access.
+
+Additional handlers include `OnSticker`, `OnVideo`, `OnVoice`, `OnContact`,
+`OnLocation`, `OnPayment`, `OnNewMember`, `OnLeftMember`, `OnEditedMessage`,
+`OnInlineQuery` and `OnReaction`. The last handles both individual and
+aggregate reactions. Configure the desired update types in the delivery layer.
+
+### Reusable buttons and routing
+
+Explore the [keyboard lab](examples/keyboards/README.md) with
+`go test -v ./examples/keyboards` or run `go run ./examples/keyboards`
+with BOT_TOKEN set for a dedicated test bot.
+
+```go
+item := keyboard.Action("Details", "item")
+back := keyboard.Action("Back", "back")
+help := keyboard.Text("Help")
+app.ReplyButton(help, showHelp)
+app.Button(back, showMenu)
+app.Button(item, func(c *bot.Context) error {
+    id, err := c.ArgInt64(0)
+    if err != nil || id < 1 || len(c.Args()) != 1 {
+        return c.Alert("Invalid item")
+    }
+    return showItem(c, id)
+})
+app.OnCallback(func(c *bot.Context) error {
+    return c.Alert("Menu expired. Try /start")
+})
+
+kb, err := keyboard.NewMenu().
+    Grid(2, item.Text("Sword").DataInt64(101), item.Text("Shield").DataInt64(102)).
+    Row(back.Primary()).
+    Build()
+```
+
+Attach the result with `bot.Message("Shop").Keyboard(kb)` after checking
+`err`. For a fixed layout use `keyboard.Menu(keyboard.Line(item, back))`.
+Action modifiers return copies. `Primary`, `Success`, `Danger` and `Icon`
+style individual actions. `Data` replaces arguments. For a single argument
+containing colons, pair `DataEncoded` with `ArgDecoded(0)`. The 64-byte
+limit applies after encoding. Read the raw callback with `Data()`, the ID
+with `Action()` and the remaining string with `Payload()`.
+
+Use `keyboard.Split(width, buttons)` for either button type. To mix callback
+buttons with links, login, copy, Web Apps or inline queries use `NewInline`
+and `BuildChecked()`. The reply builder supports `Persistent`, `Selective`,
+`Placeholder`, `RequestLocation`, `RequestPoll`, `RequestUser`, `RequestChat`
+and `BuildChecked()`. The original `Build()` methods remain unchecked.
+
+Reply labels match ordinary text before `OnText`. Anyone can type the
+label. Check permissions independently. Use `OnContact` and `OnLocation`
+for special requests. Known callbacks precede `OnCallback`. Specific media
+handlers precede `OnMedia`. Each update selects at most one route.
+Use `RemoveInlineKeyboard()` to edit inline markup, `RemoveReplyKeyboard(text)`
+to dismiss a custom keyboard and `ForceReply(text)` to prompt for input.
+
+Pass middleware after the handler, for example `app.Button(item, details, auth)`.
+Inside an App handler, `app.Trigger("help", c)` invokes a registered command
+with the original update and its target group and route middleware.
+Global middleware runs once. Nested triggers return an error.
+
+Use `OnInlineQuery` with `AnswerInline`, `OnShipping` with `AnswerShipping`
+or `RejectShipping`, and `OnPreCheckout` with `Accept` or `Reject`.
+Validate the order before approval. Fulfill only after successful payment.
+`OnTopic` handles topic lifecycle messages. `Topic()` returns creation data
+only. Inspect the message for other topic events.
+
+### Page navigation, text arguments and uploads
+
+```go
+kb, err := (keyboard.Paginator{
+    Page: 2, Total: 141, PageSize: 10, Prefix: "shop",
+}).Build()
+if err != nil {
+    return err
+}
+return c.EditOrSend(bot.Message("Shop").Keyboard(kb))
+```
+
+Paginator pages start at one. The earlier Page and Paginate helpers keep zero-based indexes. Without `PageSize`, `Total` is the page count. Set
+`Window`, `Previous` and `Next` to customize navigation. Register
+`app.Callback("shop", handler)` and validate `c.ArgInt64(0)` before fetching
+items. The active page button also sends its page number.
+
+Use `c.ReplyHTMLf("<b>%s</b>", name)` or `c.SendMarkdownV2f("*%s*", name)`.
+The four Send and Reply formatting helpers accept string arguments for
+`%s` and literal percent signs via `%%`. Keep templates trusted and use
+placeholders only in ordinary text, outside attributes, code and link URLs.
+
+Use `c.SendPhotoFile(path)`, `c.SendDocumentBytes(data, "report.pdf")` or
+`c.SendVideoReader(reader, "clip.mp4")`. All three media types support
+each input form. File helpers open and close trusted local paths. Callers
+retain ownership of readers. Use the existing media methods for captions.
+
+### Short dialogs, translations and testing
+
+Use `c.Ask(prompt, next)` in an App route to wait for the next ordinary text
+message from the same user in the same chat, business connection and topic.
+Active dialogs reserve /cancel. Set `app.AskTimeout` before building a handler.
+The default is five minutes per step. Sessions live in one handler instance
+and expire automatically. Use Conversation for persisted state.
+Reuse the handler across requests and keep dialog steps short.
+
+Install `app.Use(i18n.Auto(catalog))` to enable `c.T`, `c.SendT`, `c.ReplyT`
+and `c.AlertT`. Pass a translation key and optionally one template data object.
+Translated messages bypass the client parse mode. The generated project
+includes a working [botmock scenario](botmock/scenario.go).
+
+## Client defaults and polling
 
 For v0.2.0, import the root package as `tg` and use the
 `models`, `bot` and `updates` subpackages. Configure the client once.
@@ -90,9 +259,9 @@ while callbacks continue. Use `bot.Albums` for manual draining.
 
 ## Try the preview
 
-Before tagging, run `go test -C examples/external-bot ./...` from the SDK
+To check a local checkout, run `go test -C examples/external-bot ./...` from the SDK
 checkout to compile the [external bot](examples/external-bot) against local
-sources. After publication, install the tagged version in your Go module:
+sources. Install the tagged version in your Go module:
 
 ```sh
 go get github.com/tauweb/gotelegrambotapi@v0.2.0
@@ -431,8 +600,11 @@ MarkdownV2 text. Inside MarkdownV2 code use `format.Code`. For validated link
 destinations use `format.LinkURL`. EntityBuilder takes unescaped text.
 
 Create a standalone starter from this checkout with
-`go run ./cmd/tgkit init ../mybot .`. The target must be new. The generated
-go.mod uses an absolute local replace for this SDK. Set BOT_TOKEN in the
+`go run ./cmd/tgkit init ../mybot`. The target must be new. The generator uses a local module replacement when it can find SDK sources.
+Pass the SDK directory explicitly as the last argument to select a checkout.
+Without local sources the generated module requests v0.2.0.
+Run `go test -C ../mybot ./...` to check the starter. Run `go mod vendor`
+inside it before building the Docker image. Set BOT_TOKEN in the
 environment and run `go run ./cmd/tgkit doctor` for an offline format check.
 Add `--live` to call getMe and getWebhookInfo with a shared 10-second
 timeout. The report omits the webhook URL and last error text.
@@ -597,7 +769,7 @@ Compile a trusted translation catalog once at startup. Share it across handlers.
 ```go
 catalog, err := i18n.New("en", i18n.Messages{
     "en": {"hello": "Hello, {{.Name}}!"},
-    "ru": {"hello": "Привет, {{.Name}}!"},
+    "es": {"hello": "¡Hola, {{.Name}}!"},
 })
 if err != nil { return err }
 welcome := bot.Bind(client, func(c *bot.Context) error {
@@ -806,6 +978,11 @@ once before starting delivery. The first middleware is the outermost.
 Use the same helper on an individual route handler for route-specific logic.
 
 ### Runnable examples
+
+The [example index](examples/README.md) maps SDK features to runnable programs
+and offline scenarios. Try `go test -v ./examples/guide ./examples/patterns`
+without credentials. For an interactive private-chat bot, set BOT_TOKEN
+and run `go run ./examples/guide`.
 
 From the module directory, set `BOT_TOKEN` to a dedicated test bot's token:
 

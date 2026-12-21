@@ -1,8 +1,36 @@
 # Telegram Bot API for Go roadmap
 
-The next preview targets `github.com/tauweb/gotelegrambotapi@v0.2.0`.
+The current preview is `github.com/tauweb/gotelegrambotapi@v0.2.0`.
 Follow [the release checklist](RELEASE.md) before publishing.
-BotBender integration requires separate approval.
+
+## v0.2.0 — high-level bot API
+
+Implemented using the existing client, router
+and delivery packages. See the [menu example](examples/app/main.go).
+
+1. Expose message, sender, chat, command, callback and payment data through
+   Context. Support typed per-update values for middleware.
+2. Add menu editing with send or reply fallback, message actions, explicit
+   callback alerts and optional automatic acknowledgement.
+3. Add validated command, callback, keyboard and media registration through
+   bot.New. Support both a reusable webhook handler and polling with hooks.
+4. Verify routing precedence, callback deduplication, error propagation,
+   cancellation and concurrency using local fixtures. Document a working bot.
+5. Support keyboard pagination, escaped formatting, grouped middleware,
+   file shortcuts, command synchronization and additional event handlers.
+6. Build validated menus with reusable actions, grid layout, styled buttons
+   and exact reply text routing. Support callback fallbacks and per-route middleware.
+7. Answer inline, shipping and pre-checkout queries. Route membership,
+   topic, channel, poll and boost updates.
+8. Provide short in-memory dialogs with cancellation, automatic language
+   selection, a bilingual tgkit starter and offline botmock scenarios.
+   See the [cookbook](COOKBOOK.md) for tested examples.
+
+## v0.3.0 — production support
+
+- Evaluate optional Redis storage for FSM, metrics and diagnostics.
+- Improve localization and multi-step conversations in App.
+- Coordinate startup and graceful shutdown of background work.
 
 ## What exists
 
@@ -63,7 +91,7 @@ not mean every operation has been verified against live Telegram.
 
 The SDK provides in-memory and single-instance JSON file implementations
 of `fsm.Store`. Keep the SDK and its default tests dependency-free.
-Shared storage is not required for the first preview.
+Shared storage is optional.
 
 Revisit adapters when several bot instances need shared state or rewriting
 the full JSON snapshot becomes too costly. Choose one backend based on the

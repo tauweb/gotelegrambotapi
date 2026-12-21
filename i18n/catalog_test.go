@@ -7,25 +7,25 @@ import (
 )
 
 func TestCatalog(t *testing.T) {
-	c, err := Load("EN", strings.NewReader(`{"en":{"hello":"Hi {{.Name}}","help":"Help"},"ru":{"hello":"Привет, {{.Name}}"},"ru-RU":{"local":"Регион"}}`))
+	c, err := Load("EN", strings.NewReader(`{"en":{"hello":"Hi {{.Name}}","help":"Help"},"es":{"hello":"Hola, {{.Name}}"},"es-ES":{"local":"Región"}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct{ lang, key, want string }{
-		{"RU_ru", "local", "Регион"}, {"ru-RU", "hello", "Привет, Аня"}, {"ru-KZ", "hello", "Привет, Аня"}, {"ru", "help", "Help"}, {"de", "hello", "Hi Аня"}, {"", "help", "Help"},
+		{"ES_es", "local", "Región"}, {"es-ES", "hello", "Hola, Ana"}, {"es-MX", "hello", "Hola, Ana"}, {"es", "help", "Help"}, {"de", "hello", "Hi Ana"}, {"", "help", "Help"},
 	} {
 		t.Run(tc.lang+tc.key, func(t *testing.T) {
 			t.Parallel()
-			s, e := c.Text(tc.lang, tc.key, map[string]string{"Name": "Аня"})
+			s, e := c.Text(tc.lang, tc.key, map[string]string{"Name": "Ana"})
 			if e != nil || s != tc.want {
 				t.Fatal(s, e)
 			}
 		})
 	}
-	if _, e := c.Text("ru", "missing", nil); !errors.Is(e, ErrMissing) {
+	if _, e := c.Text("es", "missing", nil); !errors.Is(e, ErrMissing) {
 		t.Fatal(e)
 	}
-	if s, e := c.Text("ru", "hello", map[string]string{}); e == nil || s != "" {
+	if s, e := c.Text("es", "hello", map[string]string{}); e == nil || s != "" {
 		t.Fatal(s, e)
 	}
 }

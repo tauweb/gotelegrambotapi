@@ -14,7 +14,7 @@ import (
 
 func TestStarsInvoiceLimits(t *testing.T) {
 	chat := models.NumericChatID(1)
-	title, desc, payload := strings.Repeat("⭐", 32), strings.Repeat("я", 255), strings.Repeat("я", 64)
+	title, desc, payload := strings.Repeat("⭐", 32), strings.Repeat("é", 255), strings.Repeat("é", 64)
 	if _, err := StarsInvoice(title, payload, 1).Description(desc).Build(chat); err != nil {
 		t.Fatal(err)
 	}

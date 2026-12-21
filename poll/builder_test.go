@@ -15,7 +15,7 @@ import (
 
 func TestQuizWire(t *testing.T) {
 	ids := []int64{2, 0}
-	b := New("Простые числа?", "2", "4").Option("3").Quiz(ids...).Explanation("2 и 3").Shuffle(true).Anonymous(false).OpenFor(time.Minute)
+	b := New("Prime numbers?", "2", "4").Option("3").Quiz(ids...).Explanation("2 and 3").Shuffle(true).Anonymous(false).OpenFor(time.Minute)
 	first, err := b.Build(models.NumericChatID(1))
 	if err != nil {
 		t.Fatal(err)
@@ -32,7 +32,7 @@ func TestQuizWire(t *testing.T) {
 		if err := json.NewDecoder(r.Body).Decode(&raw); err != nil || method != "sendPoll" {
 			t.Fatal(method, err)
 		}
-		for k, v := range map[string]string{"type": `"quiz"`, "correct_option_ids": "[0,2]", "allows_multiple_answers": "true", "is_anonymous": "false", "shuffle_options": "true", "open_period": "60", "explanation": `"2 и 3"`} {
+		for k, v := range map[string]string{"type": `"quiz"`, "correct_option_ids": "[0,2]", "allows_multiple_answers": "true", "is_anonymous": "false", "shuffle_options": "true", "open_period": "60", "explanation": `"2 and 3"`} {
 			if string(raw[k]) != v {
 				t.Fatalf("%s: %s", k, raw[k])
 			}
@@ -49,7 +49,7 @@ func TestQuizWire(t *testing.T) {
 
 func TestBoundaries(t *testing.T) {
 	chat := models.NumericChatID(1)
-	p, err := New(strings.Repeat("я", 300), strings.Repeat("😀", 100)).OpenFor(5 * time.Second).Build(chat)
+	p, err := New(strings.Repeat("é", 300), strings.Repeat("😀", 100)).OpenFor(5 * time.Second).Build(chat)
 	if err != nil || p.Type != nil || p.CorrectOptionIDs != nil || p.AllowsMultipleAnswers != nil {
 		t.Fatal(err)
 	}

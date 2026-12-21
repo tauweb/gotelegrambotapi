@@ -86,3 +86,30 @@ func TestPollRetryWaitIsCanceled(t *testing.T) {
 		t.Fatalf("offset=%d, err=%v", offset, err)
 	}
 }
+
+func TestDefaultPollingStatusPolicy(t *testing.T) {
+	for _, status := range []int{429, 500, 502, 503, 504} {
+		ctx, cancel := context.WithCancel(context.Background())
+		failure := &gotelegrambotapi.APIError{StatusCode: status, ErrorCode: status}
+		if status == 429 {
+			failure.Parameters.RetryAfter = 1
+		}
+		opts := DefaultPollOptions()
+		attempts := 0
+		opts.OnRetry = func(_ int, _ time.Duration) { attempts++; cancel() }
+		offset, err := Poll(ctx, pollFunc(func(context.Context, *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+			return nil, failure
+		}), 7, opts, func(context.Context, *models.Update) error { return nil })
+		cancel()
+		if offset != 7 {
+			t.Fatal(offset)
+		}
+		if status == 500 {
+			if attempts != 0 || !errors.Is(err, failure) {
+				t.Fatal(status, attempts, err)
+			}
+		} else if attempts != 1 || !errors.Is(err, context.Canceled) {
+			t.Fatal(status, attempts, err)
+		}
+	}
+}
