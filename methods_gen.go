@@ -401,6 +401,12 @@ func (c *Client) CopyMessage(ctx context.Context, params *CopyMessageParams) (*m
 	if params == nil {
 		return result, missingParams("copyMessage")
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.Call(ctx, "copyMessage", params, &result)
 	return result, err
 }
@@ -995,6 +1001,12 @@ func (c *Client) EditEphemeralMessageCaption(ctx context.Context, params *EditEp
 	if params == nil {
 		return result, missingParams("editEphemeralMessageCaption")
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.Call(ctx, "editEphemeralMessageCaption", params, &result)
 	return result, err
 }
@@ -1070,6 +1082,12 @@ func (c *Client) EditEphemeralMessageText(ctx context.Context, params *EditEphem
 	if params == nil {
 		return result, missingParams("editEphemeralMessageText")
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.Entities == nil && params.Text != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.callWithAttachments(ctx, "editEphemeralMessageText", params, &result, attachments)
 	return result, err
 }
@@ -1142,6 +1160,12 @@ func (c *Client) EditMessageCaption(ctx context.Context, params *EditMessageCapt
 	var result models.MessageOrTrue
 	if params == nil {
 		params = new(EditMessageCaptionParams)
+	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
 	}
 	err := c.Call(ctx, "editMessageCaption", params, &result)
 	return result, err
@@ -1279,6 +1303,12 @@ func (c *Client) EditMessageText(ctx context.Context, params *EditMessageTextPar
 	if params == nil {
 		params = new(EditMessageTextParams)
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.Entities == nil && params.Text != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.callWithAttachments(ctx, "editMessageText", params, &result, attachments)
 	return result, err
 }
@@ -1350,6 +1380,12 @@ func (c *Client) EditStory(ctx context.Context, params *EditStoryParams, attachm
 	var result *models.Story
 	if params == nil {
 		return result, missingParams("editStory")
+	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
 	}
 	err := c.callWithAttachments(ctx, "editStory", params, &result, attachments)
 	return result, err
@@ -2238,6 +2274,12 @@ func (c *Client) PostStory(ctx context.Context, params *PostStoryParams, attachm
 	if params == nil {
 		return result, missingParams("postStory")
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.callWithAttachments(ctx, "postStory", params, &result, attachments)
 	return result, err
 }
@@ -2632,6 +2674,12 @@ func (c *Client) SendAnimation(ctx context.Context, params *SendAnimationParams,
 	if params == nil {
 		return result, missingParams("sendAnimation")
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.callWithAttachments(ctx, "sendAnimation", params, &result, attachments)
 	return result, err
 }
@@ -2670,6 +2718,12 @@ func (c *Client) SendAudio(ctx context.Context, params *SendAudioParams, attachm
 	var result *models.Message
 	if params == nil {
 		return result, missingParams("sendAudio")
+	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
 	}
 	err := c.callWithAttachments(ctx, "sendAudio", params, &result, attachments)
 	return result, err
@@ -2845,6 +2899,12 @@ func (c *Client) SendDocument(ctx context.Context, params *SendDocumentParams, a
 	if params == nil {
 		return result, missingParams("sendDocument")
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.callWithAttachments(ctx, "sendDocument", params, &result, attachments)
 	return result, err
 }
@@ -2988,6 +3048,12 @@ func (c *Client) SendLivePhoto(ctx context.Context, params *SendLivePhotoParams,
 	if params == nil {
 		return result, missingParams("sendLivePhoto")
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.callWithAttachments(ctx, "sendLivePhoto", params, &result, attachments)
 	return result, err
 }
@@ -3089,6 +3155,12 @@ func (c *Client) SendMessage(ctx context.Context, params *SendMessageParams) (*m
 	if params == nil {
 		return result, missingParams("sendMessage")
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.Entities == nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.Call(ctx, "sendMessage", params, &result)
 	return result, err
 }
@@ -3115,6 +3187,12 @@ func (c *Client) SendMessageDraft(ctx context.Context, params *SendMessageDraftP
 	var result bool
 	if params == nil {
 		return result, missingParams("sendMessageDraft")
+	}
+	if c.parseMode != "" && params.ParseMode == nil && params.Entities == nil && params.Text != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
 	}
 	err := c.Call(ctx, "sendMessageDraft", params, &result)
 	return result, err
@@ -3152,6 +3230,12 @@ func (c *Client) SendPaidMedia(ctx context.Context, params *SendPaidMediaParams,
 	if params == nil {
 		return result, missingParams("sendPaidMedia")
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.callWithAttachments(ctx, "sendPaidMedia", params, &result, attachments)
 	return result, err
 }
@@ -3188,6 +3272,12 @@ func (c *Client) SendPhoto(ctx context.Context, params *SendPhotoParams, attachm
 	var result *models.Message
 	if params == nil {
 		return result, missingParams("sendPhoto")
+	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
 	}
 	err := c.callWithAttachments(ctx, "sendPhoto", params, &result, attachments)
 	return result, err
@@ -3332,6 +3422,12 @@ func (c *Client) SendSharedWidget(ctx context.Context, params *SendSharedWidgetP
 	if params == nil {
 		return result, missingParams("sendSharedWidget")
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.Call(ctx, "sendSharedWidget", params, &result)
 	return result, err
 }
@@ -3448,6 +3544,12 @@ func (c *Client) SendVideo(ctx context.Context, params *SendVideoParams, attachm
 	if params == nil {
 		return result, missingParams("sendVideo")
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.callWithAttachments(ctx, "sendVideo", params, &result, attachments)
 	return result, err
 }
@@ -3519,6 +3621,12 @@ func (c *Client) SendVoice(ctx context.Context, params *SendVoiceParams, attachm
 	if params == nil {
 		return result, missingParams("sendVoice")
 	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
+	}
 	err := c.callWithAttachments(ctx, "sendVoice", params, &result, attachments)
 	return result, err
 }
@@ -3556,6 +3664,12 @@ func (c *Client) SendWidget(ctx context.Context, params *SendWidgetParams) (*mod
 	var result *models.Message
 	if params == nil {
 		return result, missingParams("sendWidget")
+	}
+	if c.parseMode != "" && params.ParseMode == nil && params.CaptionEntities == nil && params.Caption != nil {
+		p := *params
+		mode := c.parseMode
+		p.ParseMode = &mode
+		params = &p
 	}
 	err := c.Call(ctx, "sendWidget", params, &result)
 	return result, err

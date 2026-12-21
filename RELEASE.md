@@ -1,6 +1,6 @@
-# First public preview
+# v0.2.0 release checklist
 
-Target: `github.com/tauweb/gotelegrambotapi@v0.1.0`.
+Target: `github.com/tauweb/gotelegrambotapi@v0.2.0`.
 Confirm repository ownership and approval of the included MIT license before
 publishing. Do not tag a dirty checkout or a commit missing new source files.
 
@@ -67,7 +67,7 @@ commit. After publication, verify from a fresh module without a replace:
 
 ```sh
 go mod init example.com/sdk-check
-go get github.com/tauweb/gotelegrambotapi@v0.1.0
+go get github.com/tauweb/gotelegrambotapi@v0.2.0
 go build github.com/tauweb/gotelegrambotapi/...
 ```
 

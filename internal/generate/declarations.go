@@ -84,6 +84,7 @@ func renderMethod(out *strings.Builder, def schema.Definition, all map[string]sc
 	} else if hasParams {
 		fmt.Fprintf(out, "if params == nil { params = new(%sParams) }\n", method)
 	}
+	renderParseDefault(out, def.Fields)
 	if upload {
 		fmt.Fprintf(out, "err := c.callWithAttachments(ctx, %q, %s, &result, attachments)\n", def.Name, params)
 	} else {
@@ -119,4 +120,26 @@ func usesUpload(refs []schema.TypeRef, all map[string]schema.Definition, seen ma
 		}
 	}
 	return false
+}
+
+// Apply defaults before either JSON or multipart encoding without changing caller data.
+func renderParseDefault(out *strings.Builder, fields []schema.Field) {
+	var mode bool
+	var guard string
+	for _, f := range fields {
+		switch f.Name {
+		case "parse_mode":
+			mode = true
+		case "text":
+			guard = "params.Entities == nil"
+			if f.Optional {
+				guard += " && params.Text != nil"
+			}
+		case "caption":
+			guard = "params.CaptionEntities == nil && params.Caption != nil"
+		}
+	}
+	if mode && guard != "" {
+		fmt.Fprintf(out, "if c.parseMode != \"\" && params.ParseMode == nil && %s { p := *params; mode := c.parseMode; p.ParseMode = &mode; params = &p }\n", guard)
+	}
 }

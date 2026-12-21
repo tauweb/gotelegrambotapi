@@ -63,13 +63,45 @@ func (c *Context) keepTyping(ctx context.Context, interval time.Duration) error 
 	}
 }
 
-// SendText sends plain text in the current chat and topic.
+// SendText sends text in the current chat and topic.
 func (c *Context) SendText(text string) error {
 	return c.Send(Message(text))
 }
 
 func (c *Context) Reply(text string) error {
 	_, err := c.Client.ReplyText(c.Context, c.message(), text)
+	return err
+}
+
+// ReplyHTML replies using HTML markup.
+func (c *Context) ReplyHTML(text string) error { return c.formatted(text, models.ParseModeHTML, true) }
+
+// ReplyMarkdownV2 replies using MarkdownV2 markup.
+func (c *Context) ReplyMarkdownV2(text string) error {
+	return c.formatted(text, models.ParseModeMarkdownV2, true)
+}
+
+// SendHTML sends HTML to the current topic.
+func (c *Context) SendHTML(text string) error { return c.formatted(text, models.ParseModeHTML, false) }
+
+// SendMarkdownV2 sends MarkdownV2 to the current topic.
+func (c *Context) SendMarkdownV2(text string) error {
+	return c.formatted(text, models.ParseModeMarkdownV2, false)
+}
+
+func (c *Context) formatted(text string, mode models.ParseMode, reply bool) error {
+	var p *gotelegrambotapi.SendMessageParams
+	var err error
+	if reply {
+		p, err = gotelegrambotapi.ReplyTo(c.message(), text)
+	} else {
+		p, err = c.messageParams(Message(text))
+	}
+	if err != nil {
+		return err
+	}
+	p.ParseMode = &mode
+	_, err = c.Client.SendMessage(c.Context, p)
 	return err
 }
 

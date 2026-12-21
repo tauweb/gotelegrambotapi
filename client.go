@@ -13,6 +13,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/tauweb/gotelegrambotapi/models"
 )
 
 const (
@@ -28,6 +30,12 @@ var (
 // Config configures a cloud or self-hosted Telegram Bot API client.
 type Config struct {
 	Token string
+	// ParseMode defaults top-level text and caption formatting unless entities or a mode are supplied.
+	ParseMode models.ParseMode
+	// HTTPTimeout overrides HTTPClient.Timeout on the private client copy when positive.
+	HTTPTimeout time.Duration
+	// PollTimeout sets the default long poll wait in whole seconds for updates.Poll.
+	PollTimeout time.Duration
 	// BaseURL defaults to https://api.telegram.org. A path prefix is allowed.
 	BaseURL string
 	// HTTPClient is optional. Its transport and timeout are reused, but the
@@ -51,6 +59,8 @@ type RequestEvent struct {
 
 // Client is safe for concurrent calls after construction. It never retries.
 type Client struct {
+	parseMode        models.ParseMode
+	pollTimeout      time.Duration
 	endpoint         url.URL
 	botPath          string
 	filePath         string
@@ -64,6 +74,14 @@ type Client struct {
 
 // New validates configuration without making a network request.
 func New(config Config) (*Client, error) {
+	if config.ParseMode != "" {
+		if _, err := config.ParseMode.MarshalJSON(); err != nil {
+			return nil, err
+		}
+	}
+	if config.HTTPTimeout < 0 || config.PollTimeout < 0 || config.PollTimeout%time.Second != 0 {
+		return nil, errors.New("telegrambotapi: invalid timeout (poll timeout must be whole seconds)")
+	}
 	if config.MaxResponseBytes < 0 {
 		return nil, errors.New("telegrambotapi: negative response limit")
 	}
@@ -84,10 +102,16 @@ func New(config Config) (*Client, error) {
 	if config.HTTPClient != nil {
 		httpClient = *config.HTTPClient
 	}
+	if config.HTTPTimeout > 0 {
+		httpClient.Timeout = config.HTTPTimeout
+	}
+	if config.PollTimeout > 0 && httpClient.Timeout > 0 && config.PollTimeout >= httpClient.Timeout {
+		return nil, errors.New("telegrambotapi: HTTP timeout must exceed poll timeout")
+	}
 	httpClient.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	prefix := strings.TrimRight(endpoint.Path, "/")
 	return &Client{
-		endpoint:         *endpoint,
+		parseMode: config.ParseMode, pollTimeout: config.PollTimeout, endpoint: *endpoint,
 		botPath:          prefix + "/bot" + config.Token + "/",
 		filePath:         prefix + "/file/bot" + config.Token + "/",
 		http:             &httpClient,
@@ -166,3 +190,15 @@ func (c *Client) request(ctx context.Context, method, contentType string, body i
 	}
 	return c.decodeResponse(ctx, method, res, result)
 }
+
+// PollTimeout returns the configured long poll wait, or zero for the poller's default.
+func (c *Client) PollTimeout() time.Duration { return c.pollTimeout }
+
+// HTTPTimeout returns the effective HTTP timeout. Zero means no limit.
+func (c *Client) HTTPTimeout() time.Duration { return c.http.Timeout }
+
+// DefaultParseMode returns the configured formatting mode.
+func (c *Client) DefaultParseMode() models.ParseMode { return c.parseMode }
+
+// WithoutParseMode returns a shallow client copy with automatic formatting disabled.
+func (c *Client) WithoutParseMode() *Client { plain := *c; plain.parseMode = ""; return &plain }

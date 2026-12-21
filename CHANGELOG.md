@@ -1,11 +1,36 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 (unreleased)
+
+### Client and polling
+
+- Added `Config.ParseMode` for top-level message text and captions. Explicit
+  modes and entities take precedence. Use `Client.WithoutParseMode()` for
+  literal text. Raw markup is sent in one piece to preserve formatting.
+- Added `Config.HTTPTimeout` and `Config.PollTimeout`. A finite HTTP timeout
+  must exceed the effective long poll wait. Check custom HTTP clients with
+  timeouts of 30 seconds or less before upgrading.
+- Added `updates.DefaultPollOptions()` for up to three retries on transient
+  polling errors and eligible rate limits. Zero-value options still disable retries.
+
+### Bot helpers
+
+- Added `Context.SendHTML`, `SendMarkdownV2`, `ReplyHTML` and `ReplyMarkdownV2`.
+- Added `ReplyTo(msg, text)` to build editable reply parameters with the
+  source chat, topic and business connection.
+- Added `User.FullName()` and `ChatMember.FullName()`.
+- Added `bot.NewAlbumCollector` for automatic grouping, ordered delivery
+  and a final flush on shutdown.
 
 - Added `InlineBuilder.WebApp` and `ReplyBuilder.RequestContact` with matching
   standalone helpers in the keyboard package.
 
-## v0.1.0 (unreleased preview)
+### Generator
+
+- Added a contract test for method parameter optionality against the pinned
+  Bot API 10.5 schema. Existing chat ID field types are unchanged.
+
+## v0.1.0
 
 This first preview targets Bot API 10.5 and Go 1.23+. The runtime has no
 third-party dependencies. Delivery, routing, storage and scheduling are optional.

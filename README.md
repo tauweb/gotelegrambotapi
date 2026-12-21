@@ -3,7 +3,7 @@
 Licensed under the [MIT License](LICENSE).
 
 An independent Go 1.23+ client for the [Telegram Bot API](https://core.telegram.org/bots/api).
-The v0.1.0 preview targets Bot API 10.5. JSON and streaming
+The upcoming v0.2.0 preview targets Bot API 10.5. JSON and streaming
 multipart transports are implemented, and Go declarations are generated for the
 pinned schema. Tagged families such as inline results, reactions, members,
 media, and rich blocks have typed variants and preserve unknown variants as
@@ -12,6 +12,82 @@ accessibility and inline content use their documented JSON shapes.
 The module and its root package are named `gotelegrambotapi`. The module path is
 `github.com/tauweb/gotelegrambotapi`.
 
+## Client defaults and migration from telebot
+
+For v0.2.0, import the root package as `tg` and use the
+`models`, `bot` and `updates` subpackages. Configure the client once.
+
+```go
+client, err := tg.New(tg.Config{
+    Token:       token,
+    ParseMode:   models.ParseModeHTML,
+    HTTPTimeout: 45 * time.Second,
+    PollTimeout: 10 * time.Second,
+})
+if err != nil {
+    return err
+}
+handle := bot.Bind(client, func(c *bot.Context) error {
+    return c.Reply("<b>Ready</b>")
+})
+_, err = updates.Poll(ctx, client, 0, updates.DefaultPollOptions(), handle)
+if errors.Is(err, context.Canceled) && ctx.Err() == context.Canceled {
+    return nil
+}
+return err
+```
+
+- `HTTPTimeout` covers the entire HTTP request. A positive value overrides
+  the timeout on a private copy of `HTTPClient`. Otherwise the supplied
+  client's timeout is preserved, or the built-in client uses two minutes.
+- `PollTimeout` sets the server wait in whole seconds (default 30).
+  `PollOptions.TimeoutSeconds` overrides it. A finite HTTP timeout must
+  exceed this wait. Leave room for network latency. Raw `GetUpdates` calls
+  keep their own parameters.
+- `DefaultPollOptions()` allows three retries for transient polling failures
+  and rate limits with a retry delay up to 30 seconds. Zero-value options
+  retain fail-fast behavior. Sending messages never retries automatically.
+- For dependency injection, pass a concrete `*tg.Client` or embed
+  `updates.PollingClient` in your interface. Wrappers should forward
+  `PollTimeout() time.Duration` and `HTTPTimeout() time.Duration` to
+  preserve client timeout settings.
+
+Formatting defaults to plain text. A configured mode applies to typed
+methods with top-level `parse_mode` for text or captions. Explicit modes,
+entities (even an empty slice), raw `Call`, nested media and poll-specific
+modes are left alone. Escape untrusted input or use
+`client.WithoutParseMode().SendText(ctx, chatID, text)` for literal text.
+Raw markup is sent in one request to avoid breaking tags. Use the entity
+builder to split long formatted messages.
+
+Bound handlers can override the default with `ReplyHTML`, `SendHTML`,
+`ReplyMarkdownV2` and `SendMarkdownV2`. For custom replies,
+`params, err := tg.ReplyTo(msg, text)` prepares editable send parameters
+including the source topic and business connection. For stored IDs use
+`bot.Message(text).ReplyTo(id)`. Both users and chat members expose
+`FullName()`.
+
+### Collect incoming albums
+
+```go
+collector, err := bot.NewAlbumCollector(bot.AlbumsOptions{
+    Timeout: 2 * time.Second,
+    OnAlbum: func(a bot.IncomingAlbum) error {
+        return saveAlbum(a.ID, a.Caption(), a.Messages())
+    },
+})
+if err != nil {
+    return err
+}
+```
+
+Call `collector.Add(msg)` for each incoming message. It returns false for
+unrelated messages or after shutdown starts. Callbacks run serially after
+a quiet period. Messages are sorted by ID. Stop producers first, then call
+`collector.Shutdown(shutdownCtx)` with a fresh context to flush remaining
+groups and retrieve the first callback error. A deadline stops waiting
+while callbacks continue. Use `bot.Albums` for manual draining.
+
 ## Try the preview
 
 Before tagging, run `go test -C examples/external-bot ./...` from the SDK
@@ -19,7 +95,7 @@ checkout to compile the [external bot](examples/external-bot) against local
 sources. After publication, install the tagged version in your Go module:
 
 ```sh
-go get github.com/tauweb/gotelegrambotapi@v0.1.0
+go get github.com/tauweb/gotelegrambotapi@v0.2.0
 ```
 
 Import `github.com/tauweb/gotelegrambotapi` and supply a token from your
@@ -335,7 +411,7 @@ if err != nil { return err }
 router, err := bot.NewRouter(routes...)
 if err != nil { return err }
 if _, err = client.SetMyCommands(ctx, menu); err != nil { return err }
-_, err = updates.Poll(ctx, client, 0, updates.PollOptions{}, router.Handle)
+_, err = updates.Poll(ctx, client, 0, updates.DefaultPollOptions(), router.Handle)
 return err
 ```
 
@@ -380,7 +456,7 @@ _, err = updates.Poll(ctx, client, 0, updates.PollOptions{
 return err
 ```
 
-Inside a bound handler, use `c.SendText("Ready")` for plain text or reuse
+Inside a bound handler, use `c.SendText("Ready")` for the configured text mode or reuse
 the message builder for formatted captions:
 
 ```go
@@ -596,7 +672,7 @@ flow := bot.Conversation{
             if u.Message == nil || u.Message.Text == nil {
                 return "name", nil
             }
-            _, err := client.ReplyText(ctx, u.Message, "Hello, "+*u.Message.Text)
+            _, err := client.WithoutParseMode().ReplyText(ctx, u.Message, "Hello, "+*u.Message.Text)
             return "", err
         },
     },
@@ -683,7 +759,9 @@ The optional `updates` package handles long polling and webhook delivery.
 on cancellation or failure. Telegram acknowledges an update when a later
 `getUpdates` request uses a higher offset. Persist the returned offset and
 make handlers idempotent if your application needs restart recovery.
-Set `updates.PollOptions{RetryAfterLimit: 30 * time.Second}` to retry
+Use `updates.DefaultPollOptions()` for up to three retries on transient
+transport errors, HTTP 502–504 and eligible rate limits. To retry only rate
+limits, set `updates.PollOptions{RetryAfterLimit: 30 * time.Second}` to retry
 `getUpdates` on a 429 with an explicit positive `retry_after` of at most
 30 seconds. A longer or missing delay returns the error, and cancellation
 interrupts any wait. The client does not retry message sends or handlers.

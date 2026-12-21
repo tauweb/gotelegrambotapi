@@ -135,3 +135,32 @@ func TestPollCancellationAfterFetchDoesNotProcessBatch(t *testing.T) {
 		t.Fatalf("cursor=%+v error=%v", next, err)
 	}
 }
+
+type timedPollClient struct{ pollFunc }
+
+func (timedPollClient) PollTimeout() time.Duration { return 10 * time.Second }
+func (timedPollClient) HTTPTimeout() time.Duration { return 20 * time.Second }
+func TestPollDefaultsAndOverrides(t *testing.T) {
+	opts := DefaultPollOptions()
+	if opts.MaxRetries != 3 || opts.RetryAfterLimit != 30*time.Second {
+		t.Fatal(opts)
+	}
+	for _, seconds := range []int64{0, 5, 20} {
+		opts.TimeoutSeconds = seconds
+		stop := errors.New("stop")
+		client := timedPollClient{func(_ context.Context, p *gotelegrambotapi.GetUpdatesParams) ([]*models.Update, error) {
+			want := seconds
+			if want == 0 {
+				want = 10
+			}
+			if seconds == 20 || *p.Timeout != want {
+				t.Fatal(*p.Timeout)
+			}
+			return nil, stop
+		}}
+		_, err := Poll(context.Background(), client, 0, opts, func(context.Context, *models.Update) error { return nil })
+		if err == nil || seconds != 20 && !errors.Is(err, stop) {
+			t.Fatal(err)
+		}
+	}
+}

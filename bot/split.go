@@ -108,6 +108,17 @@ func chunkEnd(s string) int {
 }
 
 func (c *Context) sendParts(p *gotelegrambotapi.SendMessageParams) error {
+	if strings.TrimSpace(p.Text) == "" {
+		return fmt.Errorf("bot: empty message text")
+	}
+	client := c.Client
+	if p.Entities != nil && client.DefaultParseMode() != "" {
+		client = client.WithoutParseMode()
+	} else if client.DefaultParseMode() != "" {
+		// Raw markup cannot be split safely across messages.
+		_, err := client.SendMessage(c.Context, p)
+		return err
+	}
 	parts := splitMessage(p)
 	if len(parts) == 0 {
 		return fmt.Errorf("bot: empty message text")
@@ -116,7 +127,7 @@ func (c *Context) sendParts(p *gotelegrambotapi.SendMessageParams) error {
 		if err := c.Context.Err(); err != nil {
 			return sendPartError(i, len(parts), err)
 		}
-		if _, err := c.Client.SendMessage(c.Context, &parts[i]); err != nil {
+		if _, err := client.SendMessage(c.Context, &parts[i]); err != nil {
 			return sendPartError(i, len(parts), err)
 		}
 	}

@@ -1,6 +1,6 @@
 # Telegram Bot API for Go roadmap
 
-The first preview targets `github.com/tauweb/gotelegrambotapi@v0.1.0`.
+The next preview targets `github.com/tauweb/gotelegrambotapi@v0.2.0`.
 Follow [the release checklist](RELEASE.md) before publishing.
 BotBender integration requires separate approval.
 

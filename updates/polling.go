@@ -25,7 +25,7 @@ type PollingClient interface {
 }
 
 type PollOptions struct {
-	// TimeoutSeconds defaults to 30. The HTTP client must allow a longer timeout.
+	// TimeoutSeconds overrides Client.PollTimeout, falling back to 30 seconds. The HTTP client must allow a longer timeout.
 	TimeoutSeconds int64
 	// Limit is optional; Telegram accepts between 1 and 100.
 	Limit int64
@@ -42,6 +42,11 @@ type PollOptions struct {
 	Workers   int
 	WorkerKey func(*models.Update) int64
 	OnRetry   func(attempt int, delay time.Duration)
+}
+
+// DefaultPollOptions opts into bounded retries for getUpdates only.
+func DefaultPollOptions() PollOptions {
+	return PollOptions{RetryAfterLimit: 30 * time.Second, MaxRetries: 3}
 }
 
 // Poll fetches and handles updates sequentially until the context is canceled
@@ -93,8 +98,21 @@ func poll(ctx context.Context, client PollingClient, cursor PollCursor, options 
 		return cursor, errors.New("telegrambotapi: invalid polling cursor, limit, timeout, or retry limit")
 	}
 	timeout := options.TimeoutSeconds
+	cfg, hasTimeouts := client.(interface {
+		PollTimeout() time.Duration
+		HTTPTimeout() time.Duration
+	})
+	if timeout == 0 && hasTimeouts {
+		timeout = int64(cfg.PollTimeout() / time.Second)
+	}
 	if timeout == 0 {
 		timeout = 30
+	}
+	if hasTimeouts {
+		// Compare whole seconds without overflowing time.Duration for large inputs.
+		if limit := cfg.HTTPTimeout(); limit > 0 && timeout > int64((limit-time.Nanosecond)/time.Second) {
+			return cursor, errors.New("updates: HTTP timeout must exceed poll timeout")
+		}
 	}
 	var limit *int64
 	if options.Limit != 0 {
