@@ -23,6 +23,7 @@ type Route struct {
 // Filters and handlers must support concurrent calls when used with webhooks.
 type Router struct {
 	routes []Route
+	live   liveRoutes
 }
 
 // NewRouter copies the route list. Put any unfiltered fallback last.
@@ -44,10 +45,21 @@ func (r *Router) Handle(ctx context.Context, update *models.Update) error {
 	if update == nil {
 		return nil
 	}
+	var fallback updates.Handler
 	for _, route := range r.routes {
-		if route.Match == nil || route.Match(update) {
+		if route.Match == nil {
+			fallback = route.Handle
+			break
+		}
+		if route.Match(update) {
 			return route.Handle(ctx, update)
 		}
+	}
+	if matched, err := r.live.dispatch(ctx, update); matched {
+		return err
+	}
+	if fallback != nil {
+		return fallback(ctx, update)
 	}
 	return nil
 }

@@ -17,8 +17,9 @@ import (
 type Handler func(*Context) error
 type Hook = func(context.Context) error
 
-// App collects routes before Handler or Start. Configure it from one goroutine.
+// App collects routes before Handler or Start. Use Register for live changes.
 type App struct {
+	live liveRoutes
 	*RouteGroup
 	menu                         []*CommandRegistration
 	syncMenus                    []MenuOptions
@@ -184,15 +185,14 @@ func (a *App) Handler() (updates.Handler, error) {
 		if u == nil {
 			return nil
 		}
+		unmatchedCommand := false
 		if m := u.Message; m != nil && m.Text != nil {
 			if cmd, ok := ParseCommand(m); ok {
 				if cmd.Username == "" || strings.EqualFold(cmd.Username, username) {
 					if h := commands[cmd.Name]; h != nil {
 						return h(ctx, u)
 					}
-					if unknown != nil {
-						return unknown(ctx, u)
-					}
+					unmatchedCommand = true
 				}
 			} else if h := replies[*m.Text]; h != nil {
 				return h(ctx, u)
@@ -203,6 +203,12 @@ func (a *App) Handler() (updates.Handler, error) {
 			if h := callbacks[id]; h != nil && (!hasArgs || args != "") {
 				return h(ctx, u)
 			}
+		}
+		if matched, err := a.live.dispatch(ctx, u); matched {
+			return err
+		}
+		if unmatchedCommand && unknown != nil {
+			return unknown(ctx, u)
 		}
 		return router.Handle(ctx, u)
 	}

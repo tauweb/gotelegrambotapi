@@ -82,3 +82,9 @@ func AntiFlood(limit int, window time.Duration, denied updates.Handler) (Middlew
 		}
 	}, nil
 }
+
+// RequirePermissions requires all specified grants in chat. Owners pass.
+// A zero requirement admits only administrators and owners.
+func RequirePermissions(client *api.Client, chat models.ChatID, need models.AdminPermissions, denied updates.Handler) Middleware {
+	return RequireMember(client, chat, func(member models.ChatMember) bool { return member.Allows(need) }, denied)
+}

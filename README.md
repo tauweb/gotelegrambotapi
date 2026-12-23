@@ -140,6 +140,46 @@ Validate the order before approval. Fulfill only after successful payment.
 `OnTopic` handles topic lifecycle messages. `Topic()` returns creation data
 only. Inspect the message for other topic events.
 
+### Live routes and permissions
+
+Use `App.Register` to install a filter on an already running app. Global
+middleware and named commands, callbacks and replies retain precedence.
+Live filters run in registration order before unknown commands and ordinary
+event filters. The first matching route handles the update.
+
+```go
+need := models.AdminPermissions{CanDeleteMessages: true, CanRestrictMembers: true}
+reg, err := app.Register(bot.CommandText("ExampleBot", "review"), review,
+    bot.RequirePermissions(client, models.NumericChatID(-1001), need, nil))
+if err != nil {
+    return err
+}
+defer reg.Unregister()
+```
+
+The example checks membership in the fixed chat -1001. Every requested
+grant is required. Owners pass and unknown roles fail. For a cached member,
+use `member.Allows(need)`. An empty requirement still requires admin status.
+
+For the lower-level router use `reg, err := router.Register(route)`.
+Its live filters run after static filters and before the fallback.
+`reg.Unregister()` succeeds once, including from the handler itself.
+Updates already being dispatched may finish. Configure ordinary static
+routes before starting the app. Live routes do not change Telegram menus.
+
+### Explicit menu delivery
+
+```go
+target := bot.MenuTarget{ChatID: chatID, MessageID: messageID, Edit: edit}
+return target.Send(ctx, client, bot.Message("Results").Keyboard(kb))
+```
+
+For a new message, the ID identifies the message to reply to. Zero sends
+without a reply. Edits require a positive ID. An application with its own
+queue can call `target.Deliver(transport, text, kb)` using `bot.MenuTransport`.
+Both paths return edit errors without sending a duplicate. Handle callback
+acknowledgement and authorization separately.
+
 ### Message filters, replies and typed callbacks
 
 Use `bot.CommandText("ExampleBot", "help", "помощь")` for text commands
