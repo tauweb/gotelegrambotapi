@@ -3,7 +3,6 @@ package bot
 import (
 	"context"
 	"errors"
-	"strconv"
 
 	"github.com/tauweb/gotelegrambotapi/models"
 	"github.com/tauweb/gotelegrambotapi/updates"
@@ -79,7 +78,7 @@ func CallbackInt64(q *models.CallbackQuery, prefix string) (int64, bool) {
 	if !ok || len(args) != 1 {
 		return 0, false
 	}
-	v, err := strconv.ParseInt(args[0], 10, 64)
+	v, err := CallbackFields(args).Int64(0)
 	return v, err == nil
 }
 

@@ -140,6 +140,55 @@ Validate the order before approval. Fulfill only after successful payment.
 `OnTopic` handles topic lifecycle messages. `Topic()` returns creation data
 only. Inspect the message for other topic events.
 
+### Message filters, replies and typed callbacks
+
+Use `bot.CommandText("ExampleBot", "help", "помощь")` for text commands
+including aliases without entities. Use `bot.Command` to require Telegram's
+command entity. `bot.MatchCommandText(text, username, names...)` returns
+the parsed arguments for custom dispatchers. Compose `bot.TextExact`,
+`bot.TextPrefix`, `bot.TextContains` or `bot.TextMatch(re.MatchString)`
+with `bot.Any` and `bot.All`. These filters only match new text messages.
+
+`c.MessageInfo()` and `bot.InspectMessage(msg)` expose common message fields.
+Check `HasSender` before using `SenderID`. A reply can have a message ID
+without a user. `bot.ReplySender(msg)` also reports a sender chat.
+
+```go
+action, fields, ok := bot.ParseCallback(c.Data(), 2, "order", "cancel")
+if !ok {
+    return nil
+}
+orderID, err := fields.Int64(0)
+if err != nil {
+    return err
+}
+page, err := fields.Int(1)
+if err != nil {
+    return err
+}
+return handleOrder(c, action, orderID, page)
+```
+
+Check ownership and permissions before acting on callback values.
+The parser checks the action and field count. Numeric accessors reject
+overflow and missing fields.
+
+### Loading database pages
+
+```go
+result, err := keyboard.LoadPage(index, 10, func(limit, offset int) ([]Item, error) {
+    return store.List(ctx, limit, offset)
+})
+if err != nil {
+    return err
+}
+return render(result.Items, result.Index, result.HasNext)
+```
+
+The loader fetches one extra row and falls back to page zero once if a
+nonzero page is empty. Use the returned index for buttons and offset for
+row numbers. Invalid page parameters and storage errors are returned.
+
 ### Page navigation, text arguments and uploads
 
 ```go

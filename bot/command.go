@@ -64,3 +64,25 @@ func parseCommandText(text string) (ParsedCommand, string, bool) {
 	}
 	return ParsedCommand{Name: name, Username: username, Args: strings.TrimSpace(text[end:])}, token, true
 }
+
+// MatchCommandText matches a plain slash command addressed to username.
+// Names may include a leading slash. Unicode lowercasing supports local aliases.
+func MatchCommandText(text, username string, names ...string) (ParsedCommand, bool) {
+	cmd, ok := ParseCommandText(text)
+	if !ok || !cmd.AddressedTo(username) {
+		return ParsedCommand{}, false
+	}
+	name := strings.ToLower(cmd.Name)
+	for _, candidate := range names {
+		if name == strings.ToLower(strings.TrimPrefix(candidate, "/")) {
+			return cmd, true
+		}
+	}
+	return ParsedCommand{}, false
+}
+
+// CommandText matches a new text message without requiring command entities.
+// Use Command when Telegram entity validation is required.
+func CommandText(username string, names ...string) Filter {
+	return TextMatch(func(text string) bool { _, ok := MatchCommandText(text, username, names...); return ok })
+}
