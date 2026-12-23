@@ -48,3 +48,25 @@ func TestCallbackData(t *testing.T) {
 		t.Fatal("expected an exact callback data match")
 	}
 }
+
+func TestParseCommandText(t *testing.T) {
+	cmd, ok := ParseCommandText("\u2003/ТоП@MyBot\tone  two\nthree ")
+	if !ok || cmd != (ParsedCommand{Name: "ТоП", Username: "MyBot", Args: "one  two\nthree"}) {
+		t.Fatalf("parsed %+v, ok=%v", cmd, ok)
+	}
+	if !cmd.AddressedTo("@mybot") || !cmd.AddressedTo("MYBOT") || cmd.AddressedTo("") || cmd.AddressedTo("other") {
+		t.Fatal("wrong bot match")
+	}
+	for _, input := range []string{"", "/", "/x@", "/@bot", "/x@a@b", "text /x"} {
+		if _, ok := ParseCommandText(input); ok {
+			t.Errorf("accepted %q", input)
+		}
+	}
+	text := "/go"
+	if cmd, ok := ParseCommandText(text); !ok || !cmd.AddressedTo("") || !cmd.AddressedTo("bot") {
+		t.Fatal("unqualified command")
+	}
+	if _, ok := ParseCommand(&models.Message{Text: &text}); ok {
+		t.Fatal("missing entity accepted")
+	}
+}

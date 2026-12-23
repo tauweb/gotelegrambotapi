@@ -1,8 +1,6 @@
 package bot
 
 import (
-	"strings"
-
 	"github.com/tauweb/gotelegrambotapi/models"
 )
 
@@ -15,8 +13,7 @@ func Command(name, botUsername string) Filter {
 			return false
 		}
 		command, ok := ParseCommand(update.Message)
-		return ok && command.Name == name &&
-			(command.Username == "" || strings.EqualFold(command.Username, botUsername))
+		return ok && command.Name == name && command.AddressedTo(botUsername)
 	}
 }
 
