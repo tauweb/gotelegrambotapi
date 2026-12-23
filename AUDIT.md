@@ -1,6 +1,6 @@
 # SDK audit for v0.2.0
 
-21 December 2026 · Go 1.25.3 · darwin/arm64 · Apple M1 Pro · 10 logical CPUs
+21 December 2026 · Go 1.25.3 · darwin/arm64 · Apple M1 · 10 logical CPUs
 
 The working tree based on b088c4d was compared with v0.1.0 (ad21820).
 All checks used local fixtures. No live bot, credentials or Telegram requests

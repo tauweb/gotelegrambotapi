@@ -1,4 +1,4 @@
-// Package format escapes plain text for Telegram parse modes.
+// Package format escapes Telegram text and splits HTML into message pages.
 package format
 
 import (

@@ -2,7 +2,6 @@ package keyboard
 
 import (
 	"errors"
-	"strconv"
 	"unicode/utf8"
 
 	"github.com/tauweb/gotelegrambotapi/models"
@@ -23,20 +22,11 @@ func Paginate[T any](items []T, index, size int, prefix string, render func(int,
 	start := index * size
 	end := start + min(size, len(items)-start)
 	page := make([][]*models.InlineKeyboardButton, 0, end-start)
-	var nav []*models.InlineKeyboardButton
-	for _, i := range []int{index - 1, index + 1} {
-		if i < 0 || i > (len(items)-1)/size {
-			continue
-		}
-		label := "‹"
-		if i > index {
-			label = "›"
-		}
-		data := prefix + ":" + strconv.Itoa(i)
-		if len(data) > 64 {
+	nav := (Navigation{Prefix: prefix + ":"}).Row(index, end < len(items))
+	for _, button := range nav {
+		if len(*button.CallbackData) > 64 {
 			return nil, errors.New("keyboard: callback exceeds 64 bytes")
 		}
-		nav = append(nav, Callback(label, data))
 	}
 	for i := start; i < end; i++ {
 		page = append(page, render(i, items[i]))

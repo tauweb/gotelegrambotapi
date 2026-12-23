@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added `format.SplitHTML` and `format.UTF16Length` for Telegram message pages.
+- Added `keyboard.Navigation` and `keyboard.Window` for paged queries without total counts.
+
 ## v0.2.0 (2026-12-21)
 
 ### Routing performance

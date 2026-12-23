@@ -594,6 +594,27 @@ grid, err := keyboard.Paginate([]string{"Red", "Green", "Blue"}, 0, 2, "page",
     })
 ```
 
+For database-backed menus, fetch one extra row and use zero-based navigation.
+The prefix includes the separator. Set `Data` to a custom callback formatter
+when the page number belongs in the middle of the payload.
+
+```go
+items, more := keyboard.Window(rows, pageSize)
+nav := keyboard.Navigation{
+    Prefix: "inbox:",
+    Previous: "Back", Next: "Next",
+    Center: keyboard.Callback("Close", "close"),
+}
+buttons := nav.Row(page, more)
+```
+
+`format.SplitHTML(text, 4096)` returns independently formatted pages and an
+error. It reserves UTF-16 units for markup, keeps entities intact and reopens
+nested tags. Subtract the size of any repeated footer or page number first.
+Use `format.UTF16Length` for that calculation. The input must be well-formed
+Telegram HTML. An element too large to fit with its enclosing tags returns an
+error. The splitter preserves whitespace and does not sanitize markup.
+
 For parse modes, escape user input before combining it with trusted markup.
 Use `format.HTML` between HTML tags and `format.MarkdownV2` for ordinary
 MarkdownV2 text. Inside MarkdownV2 code use `format.Code`. For validated link
