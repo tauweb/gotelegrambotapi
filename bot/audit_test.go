@@ -24,7 +24,9 @@ func TestAskSessionsExpireWithoutMoreTraffic(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	d.active.Range(func(_, _ any) bool { t.Error("active dialog lock left behind"); return false })
+	if len(d.active) != 0 {
+		t.Error("active dialog lock left behind")
+	}
 	deadline := time.Now().Add(3 * time.Second)
 	for {
 		n := 0

@@ -24,7 +24,7 @@ func Bind(client *gotelegrambotapi.Client, fn func(*Context) error) updates.Hand
 		c := &Context{ctx, client, u}
 		err := fn(c)
 		state, _ := dispatchKey.Get(ctx)
-		if _, ok := responseKey.Get(ctx); ok && u.CallbackQuery != nil && !state.active {
+		if _, ok := responseKey.Get(ctx); ok && u.CallbackQuery != nil && (state == nil || !state.active) {
 			if ackErr := c.Ack(); err == nil {
 				return ackErr
 			}

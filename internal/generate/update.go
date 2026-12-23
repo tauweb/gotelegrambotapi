@@ -10,6 +10,7 @@ import (
 func renderUpdateCodec(out *strings.Builder, fields []schema.Field) {
 	fmt.Fprint(out, `
 func (u *Update) UnmarshalJSON(data []byte) error {
+	if decodeCommonUpdate(data, u) { return nil }
 	fields, err := updateObject(data)
 	if err != nil { return err }
 	var decoded Update

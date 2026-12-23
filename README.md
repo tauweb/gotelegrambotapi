@@ -622,6 +622,13 @@ Replay runs handlers in file order and stops on the first error. The default
 line buffer limit is 2 MiB including the newline. Re-encoding typed models
 may omit unrecognized nested fields. Replay does not simulate timing.
 
+The decoder recognizes compact update envelopes starting with a numeric
+`update_id` followed by a single `message` or `callback_query`. It validates
+the whole payload before replacing the destination. Other shapes use the
+generated field decoder, preserving unknown top-level fields and duplicate
+key handling. App delivery still serializes turns for the same conversation.
+A waiting channel is allocated only when deliveries overlap.
+
 Run `go test -run '^$' -bench BenchmarkUpdate -benchmem .` to measure JSON
 encoding, decoding and a single command route without network or storage I/O.
 

@@ -61,11 +61,14 @@ func (g *RouteGroup) add(key string, match Filter, h Handler) {
 	if a.err != nil {
 		return
 	}
-	if h == nil || a.seen[key] {
+	name, isCommand := strings.CutPrefix(key, "command:")
+	if h == nil || a.seen[key] || (isCommand && a.commands[name] != nil) {
 		a.err = fmt.Errorf("bot: duplicate route or missing handler for %s", key)
 		return
 	}
-	a.seen[key] = true
+	if !isCommand {
+		a.seen[key] = true
+	}
 	handle := routeHandler(a.client, h, g.stack)
 	if handle == nil {
 		a.err = errors.New("bot: route middleware returned nil")
@@ -91,7 +94,7 @@ func (g *RouteGroup) add(key string, match Filter, h Handler) {
 			a.exact = append(a.exact, Route{Match: match, Handle: handle})
 			return
 		}
-		if name, ok := strings.CutPrefix(key, "command:"); ok {
+		if isCommand {
 			a.commands[name] = handle
 			return
 		}
@@ -212,8 +215,9 @@ func (a *App) Handler() (updates.Handler, error) {
 		}
 		return router.Handle(ctx, u)
 	}
+	state := &dispatchState{app: a, commands: commands}
 	dispatch := func(ctx context.Context, u *models.Update) error {
-		return dialogs.handle(dispatchKey.With(ctx, dispatchState{app: a, commands: commands}), u, route, username)
+		return dialogs.handle(dispatchKey.With(ctx, state), u, route, username)
 	}
 	next := Chain(dispatch, a.middleware...)
 	if next == nil {

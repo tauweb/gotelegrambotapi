@@ -169,3 +169,44 @@ func TestConcurrentAnswersAndRetry(t *testing.T) {
 		t.Fatal(calls)
 	}
 }
+
+func TestDialogWaitCancellationAndIsolation(t *testing.T) {
+	var d dialogs
+	var id, other askID
+	other.UserID = 1
+	ctx := context.Background()
+	if err := d.acquire(ctx, id); err != nil {
+		t.Fatal(err)
+	}
+	if d.active[id] != nil {
+		t.Fatal("uncontended turn allocated a wait channel")
+	}
+	wait, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	result := make(chan error, 1)
+	go func() { result <- d.acquire(wait, id) }()
+	for {
+		d.mu.Lock()
+		blocked := d.active[id] != nil
+		d.mu.Unlock()
+		if blocked {
+			break
+		}
+		if wait.Err() != nil {
+			t.Fatal("second turn did not wait")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	if err := d.acquire(wait, other); err != nil {
+		t.Fatal(err)
+	}
+	d.release(other)
+	cancel()
+	if err := <-result; !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	d.release(id)
+	if len(d.active) != 0 {
+		t.Fatal("dialog lock retained")
+	}
+}

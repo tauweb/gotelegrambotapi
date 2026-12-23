@@ -31,3 +31,35 @@ func TestUpdatePreservesUnknownFieldsAcrossRoundTrip(t *testing.T) {
 		t.Fatalf("known field was lost or stale extras were retained: %+v", update)
 	}
 }
+
+func TestCommonUpdateMatchesGeneralDecoder(t *testing.T) {
+	// Whitespace before the first key forces the generic path on the same JSON.
+	for _, wire := range []string{
+		`{"update_id":0,"message":null}`,
+		`{"update_id": 123, "message":{"text":"a,b}","from":{"id":8}}}`,
+		`{"update_id":9223372036854775807,"callback_query":{"id":"a","data":"x:42"}}`,
+		`{"update_id":7,"message":{"text":"first"},"message":{"message_id":2}}`,
+		`{"update_id":7,"message":{},"extra":{"a":1}}`,
+		`{"update_id":7,"callback_query":{},"update_id":9}`,
+		`{"update_id":7,"message":{"message_id":"wrong"}}`,
+		`{"update_id":7,"callback_query":[]}`,
+		`{"update_id":9223372036854775808,"message":{}}`,
+	} {
+		var a, b models.Update
+		a.UpdateID = 55
+		b.UpdateID = 55
+		errA := a.UnmarshalJSON([]byte(wire))
+		errB := b.UnmarshalJSON([]byte("{ " + wire[1:]))
+		if (errA == nil) != (errB == nil) || errA != nil && (errA.Error() != errB.Error() || a.UpdateID != 55) {
+			t.Fatalf("%s: %v / %v", wire, errA, errB)
+		}
+		x, err := json.Marshal(a)
+		if err != nil {
+			t.Fatal(err)
+		}
+		y, err := json.Marshal(b)
+		if err != nil || string(x) != string(y) {
+			t.Fatalf("%s: %s vs %s (%v)", wire, x, y, err)
+		}
+	}
+}

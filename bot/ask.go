@@ -24,7 +24,8 @@ type question struct {
 type dialogs struct {
 	timeout  time.Duration
 	sessions sync.Map
-	active   sync.Map
+	mu       sync.Mutex
+	active   map[askID]chan struct{}
 }
 type turn struct {
 	next    *question
@@ -39,6 +40,15 @@ var resumeKey = NewKey[continuation]()
 
 // routeHandler reuses the same middleware instances on subsequent answers.
 func routeHandler(client *api.Client, h Handler, stack []Middleware) updates.Handler {
+	if len(stack) == 0 {
+		// No middleware stack needs to be rebound for the next answer.
+		return func(ctx context.Context, u *models.Update) error {
+			if t, ok := turnKey.Get(ctx); ok {
+				t.entered = true
+			}
+			return Bind(client, h)(resumeKey.With(ctx, nil), u)
+		}
+	}
 	current := NewKey[Handler]()
 	wrapped := Chain(Bind(client, func(c *Context) error {
 		fn, ok := current.Get(c)
@@ -73,7 +83,11 @@ func (c *Context) Ask(prompt string, next Handler) error {
 	if err := c.SendText(prompt); err != nil {
 		return err
 	}
-	t.next = &question{next: resume(next)}
+	if resume == nil {
+		t.next = &question{next: routeHandler(c.Client, next, nil)}
+	} else {
+		t.next = &question{next: resume(next)}
+	}
 	return nil
 }
 
@@ -90,24 +104,10 @@ func (d *dialogs) handle(ctx context.Context, u *models.Update, route updates.Ha
 	if m.BusinessConnectionID != nil {
 		id.business = *m.BusinessConnectionID
 	}
-	// Serialize prompt and answer delivery even with concurrent webhook requests.
-	for {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		done := make(chan struct{})
-		v, busy := d.active.LoadOrStore(id, done)
-		if !busy {
-			defer close(done)
-			defer d.active.Delete(id)
-			break
-		}
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-v.(chan struct{}):
-		}
+	if err := d.acquire(ctx, id); err != nil {
+		return err
 	}
+	defer d.release(id)
 	t := new(turn)
 	ctx = turnKey.With(ctx, t)
 	value, _ := d.sessions.Load(id)
@@ -141,4 +141,43 @@ func (d *dialogs) handle(ctx context.Context, u *models.Update, route updates.Ha
 		q.timer = time.AfterFunc(d.timeout, func() { d.sessions.CompareAndDelete(id, q) })
 	}
 	return nil
+}
+
+// A nil channel marks an uncontended turn. Only a second caller for the
+// same dialog needs a channel. Never hold the mutex while running a handler.
+func (d *dialogs) acquire(ctx context.Context, id askID) error {
+	for {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		d.mu.Lock()
+		if d.active == nil {
+			d.active = make(map[askID]chan struct{})
+		}
+		wait, busy := d.active[id]
+		if !busy {
+			d.active[id] = nil
+			d.mu.Unlock()
+			return nil
+		}
+		if wait == nil {
+			wait = make(chan struct{})
+			d.active[id] = wait
+		}
+		d.mu.Unlock()
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-wait:
+		}
+	}
+}
+func (d *dialogs) release(id askID) {
+	d.mu.Lock()
+	wait := d.active[id]
+	delete(d.active, id)
+	d.mu.Unlock()
+	if wait != nil {
+		close(wait)
+	}
 }

@@ -23,7 +23,7 @@ type dispatchState struct {
 	active   bool
 }
 
-var dispatchKey = NewKey[dispatchState]()
+var dispatchKey = NewKey[*dispatchState]()
 
 // Trigger runs a named command inside an existing App handler, preserving
 // the original update. Target middleware runs, global middleware is not repeated.
@@ -39,6 +39,7 @@ func (a *App) Trigger(name string, c *Context) error {
 	if h == nil {
 		return errors.New("bot: unknown command")
 	}
-	state.active = true
-	return h(dispatchKey.With(c.Context, state), c.Update)
+	nested := *state
+	nested.active = true
+	return h(dispatchKey.With(c.Context, &nested), c.Update)
 }

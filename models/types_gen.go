@@ -6286,6 +6286,9 @@ type Update struct {
 }
 
 func (u *Update) UnmarshalJSON(data []byte) error {
+	if decodeCommonUpdate(data, u) {
+		return nil
+	}
 	fields, err := updateObject(data)
 	if err != nil {
 		return err
